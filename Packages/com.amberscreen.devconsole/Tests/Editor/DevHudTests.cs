@@ -63,14 +63,36 @@ namespace AmberScreen.Dev.Tests
             return hud;
         }
 
+        static GameObject FindInclInactive(string name)
+        {
+            if (DevConsoleHost.Instance != null)
+            {
+                var transforms = DevConsoleHost.Instance.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    if (transforms[i] != null && transforms[i].name == name)
+                        return transforms[i].gameObject;
+                }
+            }
+
+            return GameObject.Find(name);
+        }
+
         static List<TextMeshProUGUI> ActiveTexts(DevHudView hud) =>
             hud.Canvas.GetComponentsInChildren<TextMeshProUGUI>(false).ToList();
 
         static bool HasText(IEnumerable<TextMeshProUGUI> texts, string exact) =>
             texts.Any(t => t.text == exact);
 
-        static TextMeshProUGUI[] TextsUnder(DevHudView hud, string childPath) =>
-            hud.Rail.Find(childPath).GetComponentsInChildren<TextMeshProUGUI>(false);
+        static TextMeshProUGUI[] TextsUnder(DevHudView hud, string childPath)
+        {
+            // 0.4.4 wrapped content under HudViewport/HudContent; accept a short name or full path.
+            var root = hud.Rail.Find(childPath);
+            if (root == null && childPath.IndexOf('/') < 0)
+                root = hud.Rail.Find("HudViewport/HudContent/" + childPath);
+            Assert.IsNotNull(root, childPath);
+            return root.GetComponentsInChildren<TextMeshProUGUI>(false);
+        }
 
         static Button FirstHeaderButton(DevHudView hud) =>
             hud.Canvas.GetComponentsInChildren<Button>(false).First();
@@ -428,7 +450,10 @@ namespace AmberScreen.Dev.Tests
             TrackPref("NoPins");
             DevHud.AddSection("NoPins", "NoPins").AddRow(DevHudCell.Create("A", () => "1"));
             var hud = StartHud();
-            Assert.IsFalse(hud.Rail.Find("HudPinnedStrip").gameObject.activeSelf);
+            var pinned = hud.Rail.Find("HudPinnedStrip")
+                         ?? hud.Rail.Find("HudViewport/HudContent/HudPinnedStrip");
+            Assert.IsNotNull(pinned);
+            Assert.IsFalse(pinned.gameObject.activeSelf);
         }
 
         [Test]
@@ -462,7 +487,7 @@ namespace AmberScreen.Dev.Tests
                 Assert.IsNotNull(hud);
                 hud.Tick(1f);
 
-                var keys = GameObject.Find("HudKeys");
+                var keys = FindInclInactive("HudKeys");
                 Assert.IsNotNull(keys);
                 Assert.IsTrue(keys.activeInHierarchy);
                 var tmp = keys.GetComponent<TMPro.TextMeshProUGUI>();
@@ -484,7 +509,7 @@ namespace AmberScreen.Dev.Tests
             DevHud.SetMode("Walk");
             var hud = StartHud();
 
-            var tmp = GameObject.Find("HudKeys").GetComponent<TextMeshProUGUI>();
+            var tmp = FindInclInactive("HudKeys").GetComponent<TextMeshProUGUI>();
             StringAssert.Contains("WASD", tmp.text);
             StringAssert.Contains("Move", tmp.text);
             StringAssert.Contains("Space", tmp.text);

@@ -48,17 +48,13 @@ namespace AmberScreen.Dev.Tests
         [Test]
         public void Rail_Open_DoesNotBlock_InLandscape()
         {
-            if (Screen.height > Screen.width)
-                Assert.Ignore("Landscape required");
-
+            DevConsoleView.SetLayoutScreenOverride(1920, 1080, 160f);
             DevConsoleHost.EnsureExists();
             DevConsole.Open();
             Assert.IsTrue(DevConsole.IsOpen);
             Assert.IsTrue(DevConsole.IsRailOpen);
             Assert.IsFalse(DevConsole.BlocksGame);
 
-            var rail = Object.FindAnyObjectByType<Canvas>();
-            Assert.IsNotNull(rail);
             var railRt = GameObject.Find("Rail")?.GetComponent<RectTransform>();
             Assert.IsNotNull(railRt);
             LayoutRebuilder.ForceRebuildLayoutImmediate(railRt);
@@ -112,23 +108,22 @@ namespace AmberScreen.Dev.Tests
             DevConsole.Open();
             DevConsole.OpenSection("Filt");
 
-            var content = GameObject.Find("Content");
-            Assert.IsNotNull(content);
             // Find window content under SectionWindow
             var win = GameObject.Find("SectionWindow");
             Assert.IsNotNull(win);
             var winContent = win.transform.Find("WindowBody/Viewport/Content");
             Assert.IsNotNull(winContent);
-            int before = CountActiveChildren(winContent);
+            // Flow layout packs several buttons into one FlowRow; count entry buttons, not rows.
+            int before = CountActiveButtons(winContent);
             Assert.GreaterOrEqual(before, 2);
 
             var filter = win.GetComponentInChildren<TMPro.TMP_InputField>();
             Assert.IsNotNull(filter);
             filter.onValueChanged.Invoke("zz");
-            Assert.AreEqual(0, CountActiveChildren(winContent));
+            Assert.AreEqual(0, CountActiveButtons(winContent));
 
             filter.onValueChanged.Invoke(string.Empty);
-            Assert.GreaterOrEqual(CountActiveChildren(winContent), 2);
+            Assert.GreaterOrEqual(CountActiveButtons(winContent), 2);
         }
 
         [Test]
@@ -178,12 +173,13 @@ namespace AmberScreen.Dev.Tests
             Assert.IsTrue(DevConsole.BlocksGame);
         }
 
-        static int CountActiveChildren(Transform t)
+        static int CountActiveButtons(Transform root)
         {
             int n = 0;
-            for (int i = 0; i < t.childCount; i++)
+            var buttons = root.GetComponentsInChildren<UnityEngine.UI.Button>(false);
+            for (int i = 0; i < buttons.Length; i++)
             {
-                if (t.GetChild(i).gameObject.activeSelf)
+                if (buttons[i] != null && buttons[i].gameObject.activeInHierarchy)
                     n++;
             }
 

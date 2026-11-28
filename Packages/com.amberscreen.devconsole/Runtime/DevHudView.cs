@@ -194,9 +194,7 @@ namespace AmberScreen.Dev
                 return Rect.zero;
 
             var settings = DevConsoleHost.Settings;
-            float scale = Mathf.Max(
-                m_Canvas != null ? m_Canvas.scaleFactor : DevHudLayout.SharedUiScaleFactor(settings),
-                0.01f);
+            float scale = LayoutScaleFactor;
             Rect safe = DevHudLayout.LayoutSafeArea;
             float marginPx = settings.railEdgeMargin * scale;
             bool portrait = DevHudLayout.IsPortrait;
@@ -348,6 +346,7 @@ namespace AmberScreen.Dev
                 return;
             float sf = m_Scaler != null ? Mathf.Max(m_Scaler.scaleFactor, 0.01f) : 1f;
             m_Canvas.renderMode = RenderMode.WorldSpace;
+            m_Canvas.scaleFactor = sf;
             m_Root.anchorMin = new Vector2(0.5f, 0.5f);
             m_Root.anchorMax = new Vector2(0.5f, 0.5f);
             m_Root.pivot = new Vector2(0.5f, 0.5f);
@@ -356,6 +355,16 @@ namespace AmberScreen.Dev
             m_Root.sizeDelta = new Vector2(
                 DevConsoleView.s_LayoutScreenWidth / sf,
                 DevConsoleView.s_LayoutScreenHeight / sf);
+        }
+
+        float LayoutScaleFactor
+        {
+            get
+            {
+                if (m_Scaler != null && m_Scaler.scaleFactor > 0.01f)
+                    return m_Scaler.scaleFactor;
+                return Mathf.Max(DevHudLayout.SharedUiScaleFactor(DevConsoleHost.Settings), 0.01f);
+            }
         }
 
         void ApplyVisibilityAndLayout()
@@ -373,7 +382,7 @@ namespace AmberScreen.Dev
             if (m_Rail == null)
                 return;
             var settings = DevConsoleHost.Settings;
-            float scale = Mathf.Max(m_Canvas != null ? m_Canvas.scaleFactor : 1f, 0.01f);
+            float scale = LayoutScaleFactor;
             Rect safe = DevHudLayout.LayoutSafeArea;
             bool portrait = DevHudLayout.IsPortrait;
             float margin = settings.railEdgeMargin;

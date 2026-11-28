@@ -385,7 +385,9 @@ namespace AmberScreen.Dev
 
         void Bootstrap()
         {
-            s_CachedSettings = DevConsoleSettings.LoadOrDefault();
+            // Keep ReloadCachedSettings (EditMode tests / editor tools); only load Resources when unset.
+            if (s_CachedSettings == null)
+                s_CachedSettings = DevConsoleSettings.LoadOrDefault();
 
             if (!IsTmpReady())
             {
@@ -493,24 +495,28 @@ namespace AmberScreen.Dev
         {
             if (!DevConsole.CanActivate())
                 return;
-            if (m_View != null && m_View.IsCommandLineFocused)
-                return;
 
             var settings = Settings;
             var keyboard = Keyboard.current;
             var openKey = OpenKey;
             var hudKey = HudToggleKey;
-            if (keyboard != null && openKey != Key.None && keyboard[openKey].wasPressedThisFrame)
-            {
-                DevConsole.Toggle();
-                return;
-            }
 
+            // HUD toggle must work whether the console is open or closed, and must not be
+            // swallowed when the command line has focus.
             if (keyboard != null &&
                 hudKey != Key.None && hudKey != openKey &&
                 keyboard[hudKey].wasPressedThisFrame)
             {
                 DevHud.Toggle();
+            }
+
+            if (m_View != null && m_View.IsCommandLineFocused)
+                return;
+
+            if (keyboard != null && openKey != Key.None && keyboard[openKey].wasPressedThisFrame)
+            {
+                DevConsole.Toggle();
+                return;
             }
 
             if (settings.enableGamepadChord)

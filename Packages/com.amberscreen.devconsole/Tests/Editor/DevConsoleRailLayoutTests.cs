@@ -111,9 +111,19 @@ namespace AmberScreen.Dev.Tests
             string offender = FirstChildOutsideHorizontally(viewport, content);
             Assert.IsNull(offender, "entry outside window viewport: " + offender);
 
-            var grid = content.GetComponent<GridLayoutGroup>();
-            Assert.IsNotNull(grid);
-            Assert.GreaterOrEqual(grid.constraintCount, 4, "expected multi-column grid at 1920x1080");
+            // 0.5.0 packs buttons into FlowRow horizontal groups instead of a fixed GridLayoutGroup.
+            int flowButtons = 0;
+            int flowRows = 0;
+            for (int i = 0; i < content.childCount; i++)
+            {
+                var child = content.GetChild(i);
+                if (child == null || child.name != "FlowRow")
+                    continue;
+                flowRows++;
+                flowButtons += child.childCount;
+            }
+            Assert.GreaterOrEqual(flowButtons, 4, "expected flowing multi-column buttons at 1920x1080");
+            Assert.GreaterOrEqual(flowRows, 1);
         }
 
         [TestCase(1920, 1080)]
@@ -211,6 +221,17 @@ namespace AmberScreen.Dev.Tests
 
         static RectTransform FindNamedRect(string name)
         {
+            // Include inactive (RailStrip starts inactive until collapsed).
+            if (DevConsoleHost.Instance != null)
+            {
+                var transforms = DevConsoleHost.Instance.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    if (transforms[i] != null && transforms[i].name == name)
+                        return transforms[i] as RectTransform;
+                }
+            }
+
             var go = GameObject.Find(name);
             return go != null ? go.GetComponent<RectTransform>() : null;
         }

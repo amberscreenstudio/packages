@@ -7,6 +7,25 @@ namespace AmberScreen.Dev.Tests
 {
     public class DevConsoleCollapseTests
     {
+        /// <summary>
+        /// <see cref="GameObject.Find"/> skips inactive objects; collapsed Rail / Expand still need
+        /// to be addressable from tests.
+        /// </summary>
+        static GameObject FindInclInactive(string name)
+        {
+            if (DevConsoleHost.Instance != null)
+            {
+                var transforms = DevConsoleHost.Instance.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    if (transforms[i] != null && transforms[i].name == name)
+                        return transforms[i].gameObject;
+                }
+            }
+
+            return GameObject.Find(name);
+        }
+
         DevConsoleSettings m_Settings;
 
         [SetUp]
@@ -17,6 +36,8 @@ namespace AmberScreen.Dev.Tests
             m_Settings.ApplyCompactDefaults();
             m_Settings.layout = DevConsoleLayout.Rail;
             m_Settings.rememberState = false;
+            m_Settings.enableAttributeDiscovery = false;
+            m_Settings.enableProviderDiscovery = false;
             DevConsoleHost.ReloadCachedSettings(m_Settings);
         }
 
@@ -43,22 +64,30 @@ namespace AmberScreen.Dev.Tests
             DevConsole.Open();
             Assert.IsTrue(DevConsole.IsOpen);
 
-            GameObject.Find("Collapse").GetComponent<Button>().onClick.Invoke();
+            FindInclInactive("Collapse").GetComponent<Button>().onClick.Invoke();
 
             Assert.IsTrue(DevConsole.IsOpen, "− must not close the console");
             Assert.IsTrue(DevConsole.IsCollapsed, "− must collapse");
             Assert.IsFalse(DevConsole.BlocksGame, "collapsed strip must not block");
 
-            var strip = GameObject.Find("RailStrip");
+            var strip = FindInclInactive("RailStrip");
             Assert.IsNotNull(strip);
             Assert.IsTrue(strip.activeInHierarchy);
-            var rail = GameObject.Find("Rail");
+            var rail = FindInclInactive("Rail");
             Assert.IsNotNull(rail);
             Assert.IsFalse(rail.activeSelf);
 
             var icons = strip.transform.Find("Icons");
             Assert.IsNotNull(icons);
-            Assert.AreEqual(2, icons.childCount, "one strip button per section");
+            int stripButtons = 0;
+            for (int i = 0; i < icons.childCount; i++)
+            {
+                if (icons.GetChild(i).name.StartsWith("Strip_", System.StringComparison.Ordinal))
+                    stripButtons++;
+            }
+            Assert.AreEqual(2, stripButtons, "one strip button per section");
+            Assert.IsNotNull(FindInclInactive("Strip_Alpha"));
+            Assert.IsNotNull(FindInclInactive("Strip_Beta"));
             Assert.IsNotNull(strip.transform.Find("Expand"));
         }
 
@@ -72,14 +101,14 @@ namespace AmberScreen.Dev.Tests
             DevConsole.Open();
             DevConsoleHost.View?.SetCollapsed(true);
 
-            var icon = GameObject.Find("Strip_Alpha");
+            var icon = FindInclInactive("Strip_Alpha");
             Assert.IsNotNull(icon);
             icon.GetComponent<Button>().onClick.Invoke();
 
             Assert.IsTrue(DevConsole.IsCollapsed);
             Assert.AreEqual("Alpha", DevConsole.OpenSectionName);
             Assert.IsTrue(DevConsole.BlocksGame);
-            var window = GameObject.Find("SectionWindow");
+            var window = FindInclInactive("SectionWindow");
             Assert.IsNotNull(window);
             Assert.IsTrue(window.activeInHierarchy);
         }
@@ -93,13 +122,13 @@ namespace AmberScreen.Dev.Tests
             DevConsole.Open();
             DevConsoleHost.View?.SetCollapsed(true);
 
-            var expand = GameObject.Find("Expand");
+            var expand = FindInclInactive("Expand");
             Assert.IsNotNull(expand);
             expand.GetComponent<Button>().onClick.Invoke();
 
             Assert.IsFalse(DevConsole.IsCollapsed);
-            Assert.IsTrue(GameObject.Find("Rail").activeSelf);
-            Assert.IsFalse(GameObject.Find("RailStrip").activeSelf);
+            Assert.IsTrue(FindInclInactive("Rail").activeSelf);
+            Assert.IsFalse(FindInclInactive("RailStrip").activeSelf);
         }
 
         [Test]

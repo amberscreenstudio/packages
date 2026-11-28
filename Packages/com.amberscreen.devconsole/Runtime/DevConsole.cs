@@ -778,7 +778,8 @@ namespace AmberScreen.Dev
                 return;
             s_Discovered = true;
 
-            var settings = DevConsoleSettings.LoadOrDefault();
+            // Prefer the live host settings (ReloadCachedSettings / tests), not a fresh Resources load.
+            var settings = DevConsoleHost.Settings ?? DevConsoleSettings.LoadOrDefault();
             if (settings.enableAttributeDiscovery)
                 DevConsoleDiscovery.DiscoverAttributes();
             if (settings.enableProviderDiscovery)

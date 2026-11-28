@@ -303,6 +303,16 @@ namespace AmberScreen.Dev.Tests
 
         static RectTransform FindNamedRect(string name)
         {
+            if (DevConsoleHost.Instance != null)
+            {
+                var transforms = DevConsoleHost.Instance.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    if (transforms[i] != null && transforms[i].name == name)
+                        return transforms[i] as RectTransform;
+                }
+            }
+
             var go = GameObject.Find(name);
             return go != null ? go.GetComponent<RectTransform>() : null;
         }

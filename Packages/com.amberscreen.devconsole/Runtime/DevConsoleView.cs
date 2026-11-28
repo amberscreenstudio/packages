@@ -629,6 +629,21 @@ namespace AmberScreen.Dev
             ApplyLayoutScreenCanvasSize();
         }
 
+        /// <summary>
+        /// Scale used for safe-area → canvas-unit layout. Prefer the scaler (and SharedUiScaleFactor)
+        /// over <see cref="Canvas.scaleFactor"/>, which stays 1 for World Space test canvases until
+        /// we force it in <see cref="ApplyLayoutScreenCanvasSize"/>.
+        /// </summary>
+        internal float LayoutScaleFactor
+        {
+            get
+            {
+                if (m_Scaler != null && m_Scaler.scaleFactor > 0.01f)
+                    return m_Scaler.scaleFactor;
+                return Mathf.Max(DevHudLayout.SharedUiScaleFactor(DevConsoleHost.Settings), 0.01f);
+            }
+        }
+
         void ApplyLayoutScreenCanvasSize()
         {
             if (s_LayoutScreenWidth <= 0 || m_Root == null || m_Canvas == null)
@@ -638,6 +653,9 @@ namespace AmberScreen.Dev
             // layout tests can pin an exact logical resolution (pixels / scaleFactor).
             float sf = m_Scaler != null ? Mathf.Max(m_Scaler.scaleFactor, 0.01f) : 1f;
             m_Canvas.renderMode = RenderMode.WorldSpace;
+            // World Space normally reports scaleFactor 1; keep it in sync with the scaler so
+            // layout math and EditMode assertions (Portrait_DpiScale) see the intended DPI scale.
+            m_Canvas.scaleFactor = sf;
             m_Root.anchorMin = new Vector2(0.5f, 0.5f);
             m_Root.anchorMax = new Vector2(0.5f, 0.5f);
             m_Root.pivot = new Vector2(0.5f, 0.5f);
@@ -675,6 +693,7 @@ namespace AmberScreen.Dev
                 return;
             float sf = m_DevScaler != null ? Mathf.Max(m_DevScaler.scaleFactor, 0.01f) : 1f;
             m_DevCanvas.renderMode = RenderMode.WorldSpace;
+            m_DevCanvas.scaleFactor = sf;
             root.anchorMin = new Vector2(0.5f, 0.5f);
             root.anchorMax = new Vector2(0.5f, 0.5f);
             root.pivot = new Vector2(0.5f, 0.5f);
@@ -1181,7 +1200,7 @@ namespace AmberScreen.Dev
             if (m_Panel == null || m_Canvas == null)
                 return;
 
-            float scale = Mathf.Max(m_Canvas.scaleFactor, 0.01f);
+            float scale = LayoutScaleFactor;
             Rect safe = Screen.safeArea;
             m_LastSafeArea = safe;
             float hudLeft = DevHudLayout.HudLeftReserveCanvasUnits(settings, scale);

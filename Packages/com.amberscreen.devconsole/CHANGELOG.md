@@ -2,6 +2,17 @@
 
 All notable changes to `com.amberscreen.devconsole` are documented here.
 
+## [0.5.1] - 2026-11-29
+
+### Fixed
+
+- Console rail / section window and Debug HUD no longer overlap: layout uses the scaler / SharedUiScaleFactor (World Space EditMode canvases were reading `canvas.scaleFactor` as 1 while the root was sized for portrait DPI), and the landscape rail's rect width once again equals the intended clamp (it was `width - railEdgeMargin`).
+- F2 (`hudToggleKey`) toggles the Debug HUD whether the console is open or closed, including while the command line has focus (it previously returned early before the HUD key was read).
+- `DevConsoleHost.Bootstrap` keeps settings from `ReloadCachedSettings` instead of always replacing them with the Resources asset (EditMode tests were running on Sandbox settings / remembered HUD visibility).
+- `EnsureDiscovered` respects `DevConsoleHost.Settings` (so test / runtime `ReloadCachedSettings` can turn discovery off).
+- Section-list `Count` labels stay inside the rail (they used full-stretch anchors with a negative `offsetMin` and spilled out).
+- Parity demo control box moved clear of the console and HUD; shows `Debug HUD: ON/OFF (F2)`.
+
 ## [0.5.0] - 2026-11-15
 
 ### Added

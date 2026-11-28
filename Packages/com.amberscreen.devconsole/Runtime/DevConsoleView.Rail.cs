@@ -497,8 +497,14 @@ namespace AmberScreen.Dev
                 label.rectTransform.offsetMax = new Vector2(-40, 0);
                 var countLabel = DevConsoleUiUtil.AddLabel(
                     rt, "Count", count.ToString(), 12f, TextAlignmentOptions.MidlineRight);
-                countLabel.rectTransform.offsetMin = new Vector2(-36, 0);
-                countLabel.rectTransform.offsetMax = new Vector2(-8, 0);
+                // Pin to the right edge (AddLabel stretches full width; negative offsetMin would
+                // spill past the rail and fail containment tests).
+                var countRt = countLabel.rectTransform;
+                countRt.anchorMin = new Vector2(1f, 0f);
+                countRt.anchorMax = new Vector2(1f, 1f);
+                countRt.pivot = new Vector2(1f, 0.5f);
+                countRt.offsetMin = new Vector2(-36f, 0f);
+                countRt.offsetMax = new Vector2(-8f, 0f);
                 string captured = sec.Name;
                 btn.onClick.AddListener(() => DevConsole.OpenSection(captured));
                 m_SectionButtons.Add(btn);
@@ -825,8 +831,7 @@ namespace AmberScreen.Dev
                 width = Mathf.Clamp(canvasW * settings.railScreenFraction,
                     settings.railMinWidth, settings.railMaxWidth);
                 if (portrait)
-                    width = Mathf.Max(40f, canvasW - (LayoutSafeArea.x / Mathf.Max(
-                        m_Canvas != null ? m_Canvas.scaleFactor : 1f, 0.01f)));
+                    width = Mathf.Max(40f, canvasW - (LayoutSafeArea.x / LayoutScaleFactor));
             }
 
             return width;
@@ -836,7 +841,7 @@ namespace AmberScreen.Dev
         {
             ApplyLayoutScreenCanvasSize();
             var settings = DevConsoleHost.Settings;
-            float scale = Mathf.Max(m_Canvas != null ? m_Canvas.scaleFactor : 1f, 0.01f);
+            float scale = LayoutScaleFactor;
             Rect safe = LayoutSafeArea;
             m_LastSafeArea = safe;
             bool portrait = LayoutScreenHeight > LayoutScreenWidth;
@@ -858,7 +863,11 @@ namespace AmberScreen.Dev
                 m_Rail.anchorMin = new Vector2(1, 0);
                 m_Rail.anchorMax = new Vector2(1, 1);
                 m_Rail.pivot = new Vector2(1, 0.5f);
-                m_Rail.offsetMin = new Vector2(-width, bot);
+                // Landscape: offsetMax is inset by `right` (safe + margin); include that in
+                // offsetMin so rect.width equals the intended clamp (not width - margin).
+                // Portrait: width already spans the canvas; offsetMin = -width keeps the left
+                // edge on the canvas left with the right edge inset by margin.
+                m_Rail.offsetMin = new Vector2(portrait ? -width : -(width + right), bot);
                 m_Rail.offsetMax = new Vector2(-right, -top);
             }
 
@@ -884,7 +893,7 @@ namespace AmberScreen.Dev
                 return;
 
             var settings = DevConsoleHost.Settings;
-            float scale = Mathf.Max(m_Canvas != null ? m_Canvas.scaleFactor : 1f, 0.01f);
+            float scale = LayoutScaleFactor;
             Rect safe = LayoutSafeArea;
             bool portrait = LayoutScreenHeight > LayoutScreenWidth;
             float margin = settings.railEdgeMargin;
@@ -917,7 +926,7 @@ namespace AmberScreen.Dev
                 m_RailStrip.anchorMin = new Vector2(1f, 0f);
                 m_RailStrip.anchorMax = new Vector2(1f, 1f);
                 m_RailStrip.pivot = new Vector2(1f, 0.5f);
-                m_RailStrip.offsetMin = new Vector2(-strip, bot);
+                m_RailStrip.offsetMin = new Vector2(-(strip + right), bot);
                 m_RailStrip.offsetMax = new Vector2(-right, -top);
                 if (m_RailStripExpandLabel != null)
                     m_RailStripExpandLabel.text = "⟨";
@@ -1005,8 +1014,10 @@ namespace AmberScreen.Dev
             if (m_RailStripIcons == null)
                 return;
 
-            for (int i = m_RailStripIcons.childCount - 1; i >= 0; i--)
-                DevConsoleUiUtil.DestroyObject(m_RailStripIcons.GetChild(i).gameObject);
+            // Always DestroyImmediate so a second rebuild in the same frame (SetCollapsed →
+            // ApplyRailLayout → RefreshRailChrome) cannot leave deferred Destroy siblings behind.
+            while (m_RailStripIcons.childCount > 0)
+                Object.DestroyImmediate(m_RailStripIcons.GetChild(0).gameObject);
             m_StripSectionButtons.Clear();
 
             var settings = DevConsoleHost.Settings;
@@ -1066,7 +1077,7 @@ namespace AmberScreen.Dev
                 return;
 
             var settings = DevConsoleHost.Settings;
-            float scale = Mathf.Max(m_Canvas != null ? m_Canvas.scaleFactor : 1f, 0.01f);
+            float scale = LayoutScaleFactor;
             Rect safe = LayoutSafeArea;
             bool portrait = LayoutScreenHeight > LayoutScreenWidth;
             float margin = settings.railEdgeMargin;
