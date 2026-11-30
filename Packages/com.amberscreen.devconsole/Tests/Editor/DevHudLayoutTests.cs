@@ -1,4 +1,5 @@
 #if AMBERSCREEN_DEVCONSOLE
+using AmberScreen.Dev.Demo;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -159,6 +160,113 @@ namespace AmberScreen.Dev.Tests
             Assert.Greater(hud.xMax, game.xMin + 1f, "HUD should overlap GameRect when margin is tight");
         }
 
+        // 0.5.2: compare everything in real screen pixels (each rect mapped through its own root
+        // canvas), so the HUD canvas and the console canvas cannot be compared in different spaces.
+        [TestCase(1920, 1080)]
+        [TestCase(1280, 720)]
+        public void OpenSection_ConsoleNeverCoversHudRail_ScreenPixels(int width, int height)
+        {
+            DevConsoleView.SetLayoutScreenOverride(width, height, 160f);
+            DevHud.SetLine("Hud", "X", () => "1");
+            DevConsole.Register("Sec", "One", () => { });
+            DevConsoleHost.EnsureExists();
+            DevHud.Visible = true;
+            DevConsoleHost.HudView?.Tick(1f);
+            DevConsole.Open();
+            DevConsole.OpenSection("Sec");
+            AssertConsoleClearOfHud("open");
+
+            // F2 off and on again while the console is open must re-lay out the console too.
+            DevHud.Visible = false;
+            DevConsoleHost.NotifyHudVisibilityChanged();
+            DevHud.Visible = true;
+            DevConsoleHost.NotifyHudVisibilityChanged();
+            DevConsoleHost.HudView?.Tick(1f);
+            AssertConsoleClearOfHud("after F2 off/on");
+        }
+
+        void AssertConsoleClearOfHud(string when)
+        {
+            var hudRail = FindNamedRect("DevHudRail");
+            var consoleRail = FindNamedRect("Rail");
+            var window = FindNamedRect("SectionWindow");
+            Assert.IsNotNull(hudRail);
+            Assert.IsNotNull(consoleRail);
+            Assert.IsNotNull(window);
+            Assert.IsTrue(hudRail.gameObject.activeInHierarchy, "HUD rail should be showing (" + when + ")");
+            Assert.IsTrue(window.gameObject.activeInHierarchy, "section window should be showing (" + when + ")");
+            ForceLayout(hudRail);
+            ForceLayout(consoleRail);
+            ForceLayout(window);
+
+            Rect hud = ScreenPixelRect(hudRail);
+            Rect api = DevHud.RailScreenRect;
+            Assert.That(api.xMax, Is.EqualTo(hud.xMax).Within(1f),
+                "DevHud.RailScreenRect disagrees with the drawn HUD rail (" + when + ")");
+            Assert.IsFalse(Overlap(ScreenPixelRect(consoleRail), hud),
+                "console rail covers the HUD rail (" + when + "): " + ScreenPixelRect(consoleRail) + " vs " + hud);
+            Assert.IsFalse(Overlap(ScreenPixelRect(window), hud),
+                "section window covers the HUD rail (" + when + "): " + ScreenPixelRect(window) + " vs " + hud);
+            Assert.GreaterOrEqual(ScreenPixelRect(window).xMin, hud.xMax,
+                "section window must start right of the HUD rail (" + when + ")");
+        }
+
+        // The Parity Demo's IMGUI box (with and without the HUD showing) must not be covered by the
+        // console rail, the section window or the HUD rail.
+        [TestCase(1920, 1080, true)]
+        [TestCase(1280, 720, true)]
+        [TestCase(1920, 1080, false)]
+        [TestCase(1280, 720, false)]
+        public void ParityDemoBox_NeverCoveredByConsoleOrHud(int width, int height, bool hudLines)
+        {
+            DevConsoleView.SetLayoutScreenOverride(width, height, 160f);
+            if (hudLines)
+                DevHud.SetLine("Hud", "X", () => "1");
+            DevConsole.Register("Demo", "One", () => { });
+            DevConsoleHost.EnsureExists();
+            DevHud.Visible = true;
+            DevConsoleHost.HudView?.Tick(1f);
+
+            // Same calls the demo makes (box is placed before the console opens, so it never jumps).
+            Rect gui = DevConsoleParityDemo.ComputeBoxRect(DevHud.RailScreenRect, width, height);
+            DevConsole.LeftReservePixels = gui.xMax;
+            // IMGUI is top-left origin; flip to bottom-left screen pixels.
+            Rect box = new Rect(gui.x, height - gui.yMax, gui.width, gui.height);
+            Assert.GreaterOrEqual(box.yMin, 0f);
+            Assert.LessOrEqual(box.xMax, width);
+
+            DevConsole.Open();
+            DevConsole.OpenSection("Demo");
+            var consoleRail = FindNamedRect("Rail");
+            var window = FindNamedRect("SectionWindow");
+            ForceLayout(consoleRail);
+            ForceLayout(window);
+            Rect railPx = ScreenPixelRect(consoleRail);
+            Rect winPx = ScreenPixelRect(window);
+            Assert.IsFalse(Overlap(box, railPx), "console rail covers the demo box: " + railPx + " vs " + box);
+            Assert.IsFalse(Overlap(box, winPx), "section window covers the demo box: " + winPx + " vs " + box);
+            Assert.Greater(winPx.width, 100f, "section window squeezed to nothing");
+
+            var hudRail = FindNamedRect("DevHudRail");
+            if (hudLines)
+            {
+                Assert.IsNotNull(hudRail);
+                ForceLayout(hudRail);
+                Rect hudPx = ScreenPixelRect(hudRail);
+                Assert.IsFalse(Overlap(box, hudPx), "demo box covers the HUD rail: " + box + " vs " + hudPx);
+                Assert.IsFalse(Overlap(railPx, hudPx), "console rail covers the HUD rail");
+                Assert.IsFalse(Overlap(winPx, hudPx), "section window covers the HUD rail");
+            }
+            else
+            {
+                Assert.IsTrue(hudRail == null || !hudRail.gameObject.activeInHierarchy,
+                    "no HUD lines: the HUD rail should not show");
+            }
+
+            DevConsole.Close();
+            DevConsole.LeftReservePixels = 0f;
+        }
+
         [Test]
         public void HudHidden_SectionWindowRegainsWidth()
         {
@@ -316,6 +424,30 @@ namespace AmberScreen.Dev.Tests
             var go = GameObject.Find(name);
             return go != null ? go.GetComponent<RectTransform>() : null;
         }
+
+        /// <summary>Rect in screen pixels (bottom-left origin), via its root canvas, for Overlay or World Space.</summary>
+        static Rect ScreenPixelRect(RectTransform rt)
+        {
+            var canvas = rt.GetComponentInParent<Canvas>(true).rootCanvas;
+            var root = (RectTransform)canvas.transform;
+            var c = new Vector3[4];
+            var r = new Vector3[4];
+            rt.GetWorldCorners(c);
+            root.GetWorldCorners(r);
+            float rw = Mathf.Max(r[2].x - r[0].x, 0.0001f);
+            float rh = Mathf.Max(r[2].y - r[0].y, 0.0001f);
+            float sx = DevConsoleView.LayoutScreenWidth / rw;
+            float sy = DevConsoleView.LayoutScreenHeight / rh;
+            float xMin = Mathf.Min(c[0].x, c[2].x), xMax = Mathf.Max(c[0].x, c[2].x);
+            float yMin = Mathf.Min(c[0].y, c[2].y), yMax = Mathf.Max(c[0].y, c[2].y);
+            return Rect.MinMaxRect(
+                (xMin - r[0].x) * sx, (yMin - r[0].y) * sy,
+                (xMax - r[0].x) * sx, (yMax - r[0].y) * sy);
+        }
+
+        static bool Overlap(Rect a, Rect b, float tol = 0.5f) =>
+            a.xMin < b.xMax - tol && b.xMin < a.xMax - tol &&
+            a.yMin < b.yMax - tol && b.yMin < a.yMax - tol;
 
         static float RectMinX(RectTransform rt)
         {

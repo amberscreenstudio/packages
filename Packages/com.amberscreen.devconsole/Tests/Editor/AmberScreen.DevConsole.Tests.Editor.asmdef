@@ -3,6 +3,7 @@
   "rootNamespace": "AmberScreen.Dev.Tests",
   "references": [
     "AmberScreen.DevConsole",
+    "AmberScreen.DevConsole.Demo",
     "Unity.InputSystem",
     "Unity.TextMeshPro",
     "UnityEngine.UI",

@@ -142,6 +142,12 @@ namespace AmberScreen.Dev
             s_Instance.m_View?.ApplyLayoutPublic();
         }
 
+        internal static void NotifyLeftReserveChanged()
+        {
+            if (s_Instance?.m_View != null)
+                s_Instance.m_View.ApplyLayoutPublic();
+        }
+
         /// <summary>HUD section headers are clickable, so the HUD canvas needs an EventSystem.</summary>
         internal static void EnsureEventSystemForHud()
         {

@@ -13,6 +13,29 @@ namespace AmberScreen.Dev.Demo
         static readonly string[] k_Colours = { "Red", "Green", "Blue", "Yellow" };
         static readonly Key[] k_Keys = { Key.F1, Key.F3, Key.Backquote };
 
+        const float k_BoxW = 380f;
+        const float k_BoxH = 280f;
+        const float k_Gap = 12f;
+
+        /// <summary>
+        /// Demo box rect in IMGUI screen pixels (top-left origin): top-left corner of the screen, or just
+        /// right of the Debug HUD rail when that rail is showing (just below it in portrait).
+        /// <paramref name="hudRail"/> is <see cref="DevHud.RailScreenRect"/> (bottom-left origin).
+        /// </summary>
+        public static Rect ComputeBoxRect(Rect hudRail, float screenWidth, float screenHeight)
+        {
+            float x = k_Gap;
+            float y = k_Gap;
+            if (hudRail.width > 1f && hudRail.height > 1f)
+            {
+                if (screenHeight > screenWidth)
+                    y = (screenHeight - hudRail.yMin) + k_Gap; // HUD is a top strip
+                else
+                    x = hudRail.xMax + k_Gap;                   // HUD is a left rail
+            }
+            return new Rect(x, y, k_BoxW, k_BoxH);
+        }
+
         bool m_Paused;
         int m_KeyIndex;
         bool m_HighSort;
@@ -26,15 +49,14 @@ namespace AmberScreen.Dev.Demo
                 i => DevConsole.Note("Picked " + k_Colours[i]));
             DevConsole.Register("Demo", "Use picked colour", () =>
                 DevConsole.Note("Using " + k_Colours[Mathf.Max(0, DevConsole.GetChoice("Demo", "Colour"))]));
-            // Give F2 something to show/hide even when no other game HUD lines are registered.
-            DevHud.SetLine("Demo", "Parity", () => "ok");
+            DevConsole.LeftReservePixels = ComputeBoxRect(DevHud.RailScreenRect, Screen.width, Screen.height).xMax;
         }
 
         void OnDisable()
         {
             DevConsole.OpenBlocked = null;
             DevConsole.ClearSection("Demo");
-            DevHud.ClearSection("Demo");
+            DevConsole.LeftReservePixels = 0f;
             DevConsole.ClearOverrides();
         }
 
@@ -53,20 +75,13 @@ namespace AmberScreen.Dev.Demo
 
         void OnGUI()
         {
-            const float boxW = 380f;
-            const float boxH = 280f;
-            // Bottom of the Game view, clear of the left HUD rail (and top strip in portrait).
-            Rect hud = DevHud.RailScreenRect;
-            float x = 12f;
-            if (hud.width > 1f && hud.xMin < Screen.width * 0.45f)
-                x = Mathf.Max(12f, hud.xMax + 12f);
-            float y = Screen.height - boxH - 12f;
-            if (hud.height > 1f && hud.yMax > Screen.height * 0.55f)
-                y = Mathf.Min(y, hud.yMin - boxH - 12f);
-            y = Mathf.Max(12f, y);
-
-            GUILayout.BeginArea(new Rect(x, y, boxW, boxH), GUI.skin.box);
-            GUILayout.Label("Dev Console 0.5.1 demo");
+            Rect box = ComputeBoxRect(DevHud.RailScreenRect, Screen.width, Screen.height);
+            // Tell the console about the box so its rail and section window stay to the right of it
+            // (only re-lays out the console when the value changes).
+            if (Event.current.type == EventType.Layout)
+                DevConsole.LeftReservePixels = box.xMax;
+            GUILayout.BeginArea(box, GUI.skin.box);
+            GUILayout.Label("Dev Console 0.5.2 demo");
             GUILayout.Label($"Open key: {DevConsole.OpenKey}   Sort order: {DevConsole.SortingOrder}");
             GUILayout.Label($"Console open: {DevConsole.IsOpen}   Opening blocked: {DevConsole.IsOpenBlocked}");
             GUILayout.Label($"Debug HUD: {(DevHud.Visible ? "ON" : "OFF")} (F2)");

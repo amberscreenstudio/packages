@@ -2,6 +2,22 @@
 
 All notable changes to `com.amberscreen.devconsole` are documented here.
 
+## [0.5.2] - 2026-12-01
+
+### Fixed
+
+- The F1 console never paints over things on the left any more. In landscape the console rail and the section window (the window a section such as "Demo" opens in) now start right of the Debug HUD rail's real screen rect plus `railEdgeMargin`, and the rail shrinks rather than reaching into it. The F2 HUD off/on while the console is open re-lays the console out.
+- Parity demo: the section window used to fill the whole space between the HUD and the console rail, so the demo box always ended up underneath it wherever it was moved. The box now tells the console where it is, and the console stays to its right. The box sits in the top-left corner again (or just right of the HUD rail when the HUD is showing) and does not move when F1 is pressed.
+- Parity demo: removed the extra "Demo / Parity: ok" Debug HUD section that 0.5.1 added. It made a new panel appear on the left of the demo scene.
+
+### Added
+
+- `DevConsole.LeftReservePixels`: screen-pixel x up to which your own on-screen UI (for example an OnGUI box) sits on the left. In landscape the console rail and section window stay to the right of it. Defaults to 0.
+
+### Tests
+
+- New EditMode tests at 1920x1080 and 1280x720 compare the console rail, the section window, the HUD rail and the parity demo box in real screen pixels, each mapped through its own canvas. The 0.5.1 tests only compared the console with the HUD rail and never measured the demo box, so they passed while the box was covered.
+
 ## [0.5.1] - 2026-11-29
 
 ### Fixed

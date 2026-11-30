@@ -1205,7 +1205,9 @@ namespace AmberScreen.Dev
             m_LastSafeArea = safe;
             float hudLeft = DevHudLayout.HudLeftReserveCanvasUnits(settings, scale);
             float hudTop = DevHudLayout.HudTopReserveCanvasUnits(settings, scale);
-            float hudLeftFrac = Screen.width > 0f ? hudLeft * scale / Screen.width : 0f;
+            float leftPx = Mathf.Max(hudLeft * scale,
+                DevConsole.LeftReservePixels > 0f ? DevConsole.LeftReservePixels + settings.railEdgeMargin * scale : 0f);
+            float hudLeftFrac = Screen.width > 0f ? leftPx / Screen.width : 0f;
             float hudTopFrac = Screen.height > 0f ? hudTop * scale / Screen.height : 0f;
 
             switch (settings.layout)

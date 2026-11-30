@@ -25,6 +25,7 @@ namespace AmberScreen.Dev
         static bool s_SavedCursorVisible;
         static bool s_ConsumedCloseThisFrame;
         static Func<bool> s_OpenBlocked;
+        static float s_LeftReservePixels;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -42,6 +43,7 @@ namespace AmberScreen.Dev
             s_SavedCursorVisible = true;
             s_ConsumedCloseThisFrame = false;
             s_OpenBlocked = null;
+            s_LeftReservePixels = 0f;
             DevConsoleRegistry.Reset();
             DevConsoleSettings.ResetRuntimeDefault();
             DevConsoleUiUtil.ResetFontCache();
@@ -241,6 +243,30 @@ namespace AmberScreen.Dev
             set => s_OpenBlocked = value;
 #else
             get => null;
+            set { }
+#endif
+        }
+
+        /// <summary>
+        /// Screen-pixel x (measured from the left edge of the screen) up to which your own on-screen UI
+        /// sits, for example the right edge of an OnGUI debug box. In landscape the console rail and
+        /// section window stay to the right of it, the same way they stay clear of the Debug HUD.
+        /// 0 (default) = nothing reserved.
+        /// </summary>
+        public static float LeftReservePixels
+        {
+#if AMBERSCREEN_DEVCONSOLE
+            get => s_LeftReservePixels;
+            set
+            {
+                float v = Mathf.Max(0f, value);
+                if (Mathf.Approximately(v, s_LeftReservePixels))
+                    return;
+                s_LeftReservePixels = v;
+                DevConsoleHost.NotifyLeftReserveChanged();
+            }
+#else
+            get => 0f;
             set { }
 #endif
         }

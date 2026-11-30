@@ -853,6 +853,14 @@ namespace AmberScreen.Dev
                 settings.railMinWidth, settings.railMaxWidth);
             if (portrait)
                 width = Mathf.Max(40f, canvasW - (safe.x / scale));
+            else
+            {
+                // Never reach into the Debug HUD rail / LeftReservePixels on the left.
+                float rightCu = (LayoutScreenWidth - (safe.x + safe.width)) / scale + margin;
+                float room = LayoutScreenWidth / scale - rightCu -
+                             LeftKeepOutCanvasUnits(settings, scale, safe, false) - margin;
+                width = Mathf.Max(40f, Mathf.Min(width, room));
+            }
             m_RailWidth = width;
 
             if (m_Rail != null)
@@ -1082,7 +1090,6 @@ namespace AmberScreen.Dev
             bool portrait = LayoutScreenHeight > LayoutScreenWidth;
             float margin = settings.railEdgeMargin;
             float canvasW = safe.width / scale;
-            float hudLeft = DevHudLayout.HudLeftReserveCanvasUnits(settings, scale);
             float hudTop = DevHudLayout.HudTopReserveCanvasUnits(settings, scale);
             float railW = EffectiveRailReserveWidth(settings, canvasW, portrait);
             float stripH = m_Collapsed ? Mathf.Max(24f, settings.railCollapsedWidth) : 0f;
@@ -1111,7 +1118,7 @@ namespace AmberScreen.Dev
             }
             else
             {
-                float left = safe.x / scale + hudLeft + winMargin;
+                float left = LeftKeepOutCanvasUnits(settings, scale, safe, false) + winMargin;
                 float rightGap = railW + margin + winMargin;
                 m_SectionWindow.anchorMin = Vector2.zero;
                 m_SectionWindow.anchorMax = Vector2.one;
@@ -1123,6 +1130,27 @@ namespace AmberScreen.Dev
                     -((LayoutScreenWidth - (safe.x + safe.width)) / scale + rightGap),
                     -((LayoutScreenHeight - (safe.y + safe.height)) / scale + winMargin));
             }
+        }
+
+        /// <summary>
+        /// Canvas-unit x that the console must stay right of. Landscape: the Debug HUD rail's real
+        /// screen rect (<see cref="DevHud.RailScreenRect"/>) and <see cref="DevConsole.LeftReservePixels"/>,
+        /// plus railEdgeMargin. Portrait (HUD is a top strip): the safe-area left edge.
+        /// </summary>
+        float LeftKeepOutCanvasUnits(DevConsoleSettings settings, float scale, Rect safe, bool portrait)
+        {
+            scale = Mathf.Max(scale, 0.01f);
+            float edge = safe.x / scale;
+            if (portrait)
+                return edge;
+            edge += DevHudLayout.HudLeftReserveCanvasUnits(settings, scale);
+            Rect hud = DevHud.RailScreenRect;
+            if (hud.width > 1f && hud.height > 1f)
+                edge = Mathf.Max(edge, hud.xMax / scale + settings.railEdgeMargin);
+            float reserve = DevConsole.LeftReservePixels;
+            if (reserve > 0f)
+                edge = Mathf.Max(edge, reserve / scale + settings.railEdgeMargin);
+            return edge;
         }
 
         void EnsureCommandLineRow(DevConsoleSettings settings)
