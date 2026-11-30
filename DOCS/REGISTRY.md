@@ -1,6 +1,6 @@
 # Shared systems registry
 
-Last updated: 2026-11-15. Kept by Packages. Every registered module is a package with exactly ONE owner (Fabio, 2026-10-19).
+Last updated: 2026-12-01. Kept by Packages. Every registered module is a package with exactly ONE owner (Fabio, 2026-10-19).
 
 
 ## Rules
@@ -63,7 +63,7 @@ Shared packages are built only for needs no owned asset covers. A shared setting
 
 ### com.amberscreen.save
 
-- **Owner:** Watchmaker | **State:** `0.1.0` built, awaiting test (lifted from Watchmaker `Assets/Shared/Save`; the game deletes its copy when it installs the package) | **Users:** all five
+- **Owner:** Watchmaker | **State:** in library, `0.1.0` tagged (`save/0.1.0` on fa396b1; latest, recommended) | **Users:** all five
 - **Includes:** save slots, temp-file swap writes with `.bak` fallback, version stamp, `ISaveStateProvider` registry (unknown keys kept on re-save), per-field "known" flags, warn-but-load on a MAJOR version mismatch (`0.MAJOR.MINOR`, fixed to read MAJOR), legacy migration hook, `SaveSettings` loaded from Resources (`AmberScreenSaveSettings`) in builds
 - **Stays in games:** what each game saves (its providers and data classes)
 - **Interfaces:** `ISaveStateProvider`, `SaveRegistry`, `SaveStore`, `SaveSettings`, `LoadResult`
@@ -241,7 +241,7 @@ Shared packages are built only for needs no owned asset covers. A shared setting
 
 ### com.amberscreen.gameshell
 
-- **Owner:** Watchmaker | **State:** `0.1.0` built, awaiting test (lifted from Watchmaker SceneFlow / PauseMenu / boot) | **Users:** all five
+- **Owner:** Watchmaker | **State:** in library, `0.1.0` tagged (`gameshell/0.1.0` on fa396b1; latest, recommended) | **Users:** all five
 - **Includes:** `GameShell.Boot`, scene changes with fades and autosave (`SceneFlow`), pause menu (`PauseFrame`: pauses time and audio, cursor restore, clickable at timeScale 0, save/load slot pages, fit-to-screen panel, live text size, game buttons), version label with load warning, `BlocksGameplay` / blockers / escape guards, UI theme asset, Find Missing References editor tool
 - **Stays in games:** menu content and art, the game's keys, what is saved, wiring to settings / inspect / dev console
 - **Interfaces:** `GameShell` (boot, hooks, blocked check), `SceneFlow` API, `PauseFrame`, `GameShellTheme`, `GameShellSettings` (Resources `AmberScreenGameShellSettings`)
@@ -259,7 +259,7 @@ Shared packages are built only for needs no owned asset covers. A shared setting
 
 ### com.amberscreen.settings
 
-- **Owner:** Packages | **State:** 0.1.1 tagged; `0.2.0` built, awaiting test | **Users:** Time & Tension `settings/0.1.1`; intended for all five
+- **Owner:** Packages | **State:** in library, `0.2.0` tagged (`settings/0.2.0` on fa396b1; latest, recommended); `0.1.1` still tagged | **Users:** Time & Tension `settings/0.1.1`; intended for all five
 - **Includes:** graphics (quality level, resolution, display mode, vSync, frame limit), audio (master/music/effects through AudioMixer exposed parameters), controls (mouse sensitivity, invert Y, optional Input System rebinding), JSON save in persistentDataPath applied on startup, Steam Deck detection with a first-run low preset at 30 FPS (picked by quality name, default "Performant"), plain uGUI menu built in code (no TMP, pipeline neutral); 0.2.0: game-defined options saved with the rest, text size 75-160%, theme asset (colours, font, title), sort order 1010, Esc-consumed signal, one-time import of old prefs
 - **Stays in games:** the pause menu that opens it, what each game-defined option does, camera code that reads sensitivity/invert
 - **Interfaces:** `GameSettings` static API (incl. `AddCustom*`, `TextScale`, `ImportLegacyOnce`), `SettingsProfile` (Resources `AmberScreenSettingsProfile`), `SettingsMenu` (`AnyOpen`, `ConsumedCloseThisFrame`), `SettingsMenuTheme`, `SteamDeckDetector`, `ISettingsApplier`
