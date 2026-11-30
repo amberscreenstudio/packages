@@ -33,9 +33,8 @@ namespace AmberScreen.GameShell.Tests
             m_Settings.fixInputUpdateMode = false;
             GameShell.UseSettings(m_Settings);
 
-            string sub = "AmberScreenGameShellTests/" + Guid.NewGuid().ToString("N");
+            SaveStore.DirectoryOverride = DataDirectory.TestFolder("GameShellTests");
             m_SaveSettings = ScriptableObject.CreateInstance<SaveSettings>();
-            m_SaveSettings.folderName = sub;
             m_SaveSettings.slotCount = 4;
             m_SaveSettings.ApplyAsDefault();
             m_SaveFolder = SaveStore.Folder;
@@ -53,11 +52,15 @@ namespace AmberScreen.GameShell.Tests
             SceneFlow.ResetStatics();
             GameShellVersion.ResetStatics();
             SaveSettings.ClearCache();
+            string overrideRoot = SaveStore.DirectoryOverride;
+            SaveStore.DirectoryOverride = null;
             UnityEngine.Object.DestroyImmediate(m_Settings);
             UnityEngine.Object.DestroyImmediate(m_SaveSettings);
             try
             {
                 if (Directory.Exists(m_SaveFolder)) Directory.Delete(m_SaveFolder, true);
+                if (!string.IsNullOrEmpty(overrideRoot) && Directory.Exists(overrideRoot))
+                    Directory.Delete(overrideRoot, true);
             }
             catch (IOException) { }
             Time.timeScale = m_TimeScale;

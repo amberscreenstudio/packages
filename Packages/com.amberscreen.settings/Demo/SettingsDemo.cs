@@ -1,11 +1,10 @@
-using System.IO;
 using UnityEngine;
 
 namespace AmberScreen.Settings.Demo
 {
     /// <summary>
     /// Sandbox demo: buttons to open the menu, fake a Steam Deck and replay the first run, plus a readout.
-    /// Saves into the project's Temp folder in the Editor and puts quality, vSync, frame rate and volume back on exit.
+    /// In the Editor, settings are saved under the project's Library/AmberScreenSaves folder. Quality, vSync, frame rate and volume are put back on exit.
     /// </summary>
     public sealed class SettingsDemo : MonoBehaviour
     {
@@ -32,8 +31,6 @@ namespace AmberScreen.Settings.Demo
             m_PrevFrameRate = Application.targetFrameRate;
             m_PrevListenerVolume = AudioListener.volume;
 
-            if (Application.isEditor)
-                GameSettings.DirectoryOverride = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "AmberScreenSettingsDemo"));
             SteamDeckDetector.Override = fakeSteamDeck ? true : (bool?)null;
             GameSettings.Initialize();
 

@@ -24,7 +24,7 @@ The package uses the same assembly name (`AmberScreen.Save`) and the same script
 
 ## What it does
 
-- Slot files under `Application.persistentDataPath/<folderName>/slotN.json`. Slot 0 is the autosave by convention; with the default `slotCount = 4` the player slots are 1, 2 and 3.
+- Slot files under `<project>/Library/AmberScreenSaves/<folderName>/slotN.json` in the Editor, or `Application.persistentDataPath/<folderName>/slotN.json` in builds. Override the root with `SaveStore.DirectoryOverride`. Slot 0 is the autosave by convention; with the default `slotCount = 4` the player slots are 1, 2 and 3.
 - Safe write: write `slotN.json.tmp`, flush, swap it in and keep the old file as `slotN.json.bak`.
 - If the main file can't be read, load the `.bak`.
 - Stamps `gameVersion` (`Application.version`) and `saveFormat`.
@@ -46,7 +46,7 @@ The package uses the same assembly name (`AmberScreen.Save`) and the same script
 
 | Type | Role |
 | --- | --- |
-| `SaveStore` | `Save`, `Load`, `Peek`, `Delete`, `Exists`, `NewestSlot`, `PathFor`, `SlotCount`, `Folder`, `AutosaveSlot`, `MajorOf`, `IsMajorMismatch` |
+| `SaveStore` | `Save`, `Load`, `Peek`, `Delete`, `Exists`, `NewestSlot`, `PathFor`, `SlotCount`, `Folder`, `DirectoryOverride`, `AutosaveSlot`, `MajorOf`, `IsMajorMismatch` |
 | `SaveRegistry` | `Register`, `Unregister`, `Clear`, `TryGet`, `Keys` |
 | `SaveEnvelope` | On-disk file: `gameVersion`, `saveFormat`, keyed JSON entries (`Find`, `Set`) |
 | `ISaveStateProvider` | `Key`, `Capture()`, `Restore(object)` |

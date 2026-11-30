@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using AmberScreen.Save;
 using NUnit.Framework;
@@ -15,8 +14,8 @@ namespace AmberScreen.Economy.Save.Tests
         public void SetUp()
         {
             SaveRegistry.Clear();
+            SaveStore.DirectoryOverride = DataDirectory.TestFolder("EconomySaveTests");
             m_Settings = ScriptableObject.CreateInstance<SaveSettings>();
-            m_Settings.folderName = Path.Combine("AmberScreenEconomySaveTests", Guid.NewGuid().ToString("N"));
             m_Settings.ApplyAsDefault();
             m_Folder = SaveStore.Folder;
         }
@@ -27,12 +26,13 @@ namespace AmberScreen.Economy.Save.Tests
             SaveRegistry.Clear();
             SaveSettings.ClearCache();
             UnityEngine.Object.DestroyImmediate(m_Settings);
+            string overrideRoot = SaveStore.DirectoryOverride;
+            SaveStore.DirectoryOverride = null;
             try
             {
                 if (Directory.Exists(m_Folder)) Directory.Delete(m_Folder, true);
-                string parent = Path.GetDirectoryName(m_Folder);
-                if (Directory.Exists(parent) && Directory.GetFileSystemEntries(parent).Length == 0)
-                    Directory.Delete(parent);
+                if (!string.IsNullOrEmpty(overrideRoot) && Directory.Exists(overrideRoot))
+                    Directory.Delete(overrideRoot, true);
             }
             catch (IOException) { }
         }

@@ -102,4 +102,4 @@ The pause menu that opens this (see `com.amberscreen.gameshell`), what each game
 
 ## Demo
 
-Tools > AmberScreen > Settings > Create Settings Demo Scene, then Play. In the Editor the demo saves to `<project>/Temp/AmberScreenSettingsDemo/settings.json` and puts quality, vSync, frame rate and listener volume back when you stop.
+Tools > AmberScreen > Settings > Create Settings Demo Scene, then Play. In the Editor the demo saves to `<project>/Library/AmberScreenSaves/settings.json` and puts quality, vSync, frame rate and listener volume back when you stop.

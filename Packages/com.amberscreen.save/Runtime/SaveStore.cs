@@ -11,6 +11,13 @@ namespace AmberScreen.Save
 
         public static SaveSettings Settings { get { return SaveSettings.LoadOrDefault(); } }
 
+        /// <summary>Replaces the data root. Null uses Library/AmberScreenSaves in the Editor, or persistentDataPath in builds.</summary>
+        public static string DirectoryOverride
+        {
+            get { return DataDirectory.DirectoryOverride; }
+            set { DataDirectory.DirectoryOverride = value; }
+        }
+
         public static int SlotCount
         {
             get
@@ -26,7 +33,7 @@ namespace AmberScreen.Save
             {
                 string name = Settings != null && !string.IsNullOrEmpty(Settings.folderName)
                     ? Settings.folderName : "saves";
-                return Path.Combine(Application.persistentDataPath, name);
+                return Path.Combine(DataDirectory.Root, name);
             }
         }
 

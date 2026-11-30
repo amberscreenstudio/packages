@@ -143,29 +143,41 @@ namespace AmberScreen.Economy.Tests
         [Test]
         public void WalletSaveState_RoundTrip_ViaJsonBackend()
         {
-            const string key = "economy_test_wallet_roundtrip";
-            var path = JsonSaveBackend.PathForKey(key);
-            if (File.Exists(path))
-                File.Delete(path);
+            JsonSaveBackend.DirectoryOverride = DataDirectory.TestFolder("EconomyTempSave");
+            try
+            {
+                const string key = "economy_test_wallet_roundtrip";
+                var path = JsonSaveBackend.PathForKey(key);
+                if (File.Exists(path))
+                    File.Delete(path);
 
-            var wallet = new Wallet();
-            wallet.Add(12_345, "seed");
-            Assert.IsTrue(wallet.TryReserve(200, "pending", out _));
+                var wallet = new Wallet();
+                wallet.Add(12_345, "seed");
+                Assert.IsTrue(wallet.TryReserve(200, "pending", out _));
 
-            var save = new WalletSaveState(wallet, key);
-            JsonSaveBackend.Write(key, save.Capture());
+                var save = new WalletSaveState(wallet, key);
+                JsonSaveBackend.Write(key, save.Capture());
 
-            var loaded = new Wallet();
-            var restore = new WalletSaveState(loaded, key);
-            Assert.IsTrue(JsonSaveBackend.TryRead(key, out string json));
-            restore.Restore(json);
+                var loaded = new Wallet();
+                var restore = new WalletSaveState(loaded, key);
+                Assert.IsTrue(JsonSaveBackend.TryRead(key, out string json));
+                restore.Restore(json);
 
-            Assert.AreEqual(12_345, loaded.Balance);
-            Assert.AreEqual(12_145, loaded.Available);
-            Assert.GreaterOrEqual(loaded.Log.Count, 2);
-
-            if (File.Exists(path))
-                File.Delete(path);
+                Assert.AreEqual(12_345, loaded.Balance);
+                Assert.AreEqual(12_145, loaded.Available);
+                Assert.GreaterOrEqual(loaded.Log.Count, 2);
+            }
+            finally
+            {
+                string overrideRoot = JsonSaveBackend.DirectoryOverride;
+                JsonSaveBackend.DirectoryOverride = null;
+                try
+                {
+                    if (!string.IsNullOrEmpty(overrideRoot) && Directory.Exists(overrideRoot))
+                        Directory.Delete(overrideRoot, true);
+                }
+                catch (IOException) { }
+            }
         }
     }
 }

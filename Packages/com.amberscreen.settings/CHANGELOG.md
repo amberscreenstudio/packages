@@ -4,6 +4,10 @@ All notable changes to `com.amberscreen.settings` are documented here.
 
 ## [0.2.0] - 2026-11-15
 
+### Fixed
+
+- In the Editor, the settings file now goes under `<project>/Library/AmberScreenSaves`, not `Application.persistentDataPath` (on Windows that is on the system drive). Builds are unchanged. `GameSettings.DirectoryOverride` still replaces the root. Tests write under `Library/AmberScreenTestTemp` and delete it afterwards.
+
 ### Added
 
 - Game-defined options: `GameSettings.AddCustomSlider` / `AddCustomToggle` / `AddCustomStepper` (key, label, default, callback, section heading). They show in the built-in menu under their heading, are saved in the same JSON (`custom` list), apply at once when added, on change and on Reset. Read with `GetCustom` / `GetCustomBool` / `GetCustomInt`, write with `SetCustom`; event `CustomChanged`.

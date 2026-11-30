@@ -26,7 +26,7 @@ namespace AmberScreen.Settings
             new System.Collections.Generic.List<SettingsCustomOption>();
         static int s_OptionsVersion;
 
-        /// <summary>Folder the file is saved in. Null = Application.persistentDataPath.</summary>
+        /// <summary>Folder the file is saved in. Null = Library/AmberScreenSaves in the Editor, or Application.persistentDataPath in builds.</summary>
         public static string DirectoryOverride { get; set; }
 
         public static bool IsInitialized => s_Session != null;
@@ -83,7 +83,7 @@ namespace AmberScreen.Settings
                 profile.hideFlags = HideFlags.DontSave;
             }
 
-            string dir = string.IsNullOrEmpty(DirectoryOverride) ? Application.persistentDataPath : DirectoryOverride;
+            string dir = string.IsNullOrEmpty(DirectoryOverride) ? DataDirectory.DefaultRoot() : DirectoryOverride;
             string file = string.IsNullOrEmpty(profile.fileName) ? "settings.json" : profile.fileName;
 
             Detach();

@@ -4,6 +4,10 @@ All notable changes to `com.amberscreen.save` are documented here.
 
 ## [0.1.0] - 2026-11-15
 
+### Fixed
+
+- In the Editor, slot files now go under `<project>/Library/AmberScreenSaves`, not `Application.persistentDataPath` (on Windows that is on the system drive). Builds are unchanged. Override the root with `SaveStore.DirectoryOverride`. Tests write under `Library/AmberScreenTestTemp` and delete it afterwards. Tools > AmberScreen > Save > Open Save Folder opens the Editor folder.
+
 ### Added
 
 - Lifted from the proven `Assets/Shared/Save` copy in a shipped-to-playtest game (assembly `AmberScreen.Save`, same script GUIDs): `SaveStore`, `SaveRegistry`, `SaveEnvelope`, `ISaveStateProvider`, `LoadResult`, `SaveSettings`.

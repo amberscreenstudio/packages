@@ -4,6 +4,10 @@ All notable changes to `com.amberscreen.gameshell` are documented here.
 
 ## [0.1.0] - 2026-11-15
 
+### Fixed
+
+- EditMode tests write save files under `<project>/Library/AmberScreenTestTemp` (via the save package) and delete them afterwards, not under `Application.persistentDataPath`.
+
 ### Added
 
 - `GameShell.Boot()`: one "GameShell" object kept across scenes with `SceneFlow` and `PauseFrame`. Safe to call twice; `Booted` event. Optional `autoBoot` in the settings.

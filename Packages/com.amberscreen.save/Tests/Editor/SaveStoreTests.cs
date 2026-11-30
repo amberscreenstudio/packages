@@ -41,8 +41,8 @@ namespace AmberScreen.Save.Tests
         public void SetUp()
         {
             SaveRegistry.Clear();
+            SaveStore.DirectoryOverride = DataDirectory.TestFolder("SaveTests");
             m_Settings = ScriptableObject.CreateInstance<SaveSettings>();
-            m_Settings.folderName = Path.Combine("AmberScreenSaveTests", Guid.NewGuid().ToString("N"));
             m_Settings.ApplyAsDefault();
             m_Folder = SaveStore.Folder;
         }
@@ -53,12 +53,13 @@ namespace AmberScreen.Save.Tests
             SaveRegistry.Clear();
             SaveSettings.ClearCache();
             UnityEngine.Object.DestroyImmediate(m_Settings);
+            string overrideRoot = SaveStore.DirectoryOverride;
+            SaveStore.DirectoryOverride = null;
             try
             {
                 if (Directory.Exists(m_Folder)) Directory.Delete(m_Folder, true);
-                string parent = Path.GetDirectoryName(m_Folder);
-                if (Directory.Exists(parent) && Directory.GetFileSystemEntries(parent).Length == 0)
-                    Directory.Delete(parent);
+                if (!string.IsNullOrEmpty(overrideRoot) && Directory.Exists(overrideRoot))
+                    Directory.Delete(overrideRoot, true);
             }
             catch (IOException) { }
         }
@@ -90,8 +91,18 @@ namespace AmberScreen.Save.Tests
         {
             Assert.That(SaveSettings.LoadOrDefault(), Is.SameAs(m_Settings));
             Assert.That(SaveStore.SlotCount, Is.EqualTo(4));
-            StringAssert.StartsWith(Application.persistentDataPath, SaveStore.Folder);
+            StringAssert.StartsWith(SaveStore.DirectoryOverride, SaveStore.Folder);
+            StringAssert.Contains(Path.Combine("Library", "AmberScreenTestTemp"), SaveStore.Folder);
             StringAssert.EndsWith("slot2.json", SaveStore.PathFor(2));
+        }
+
+        [Test]
+        public void DefaultEditorRootIsUnderTheProjectLibrary()
+        {
+            SaveStore.DirectoryOverride = null;
+            string folder = SaveStore.Folder;
+            StringAssert.StartsWith(DataDirectory.DefaultRoot(), folder);
+            StringAssert.Contains(Path.Combine("Library", "AmberScreenSaves"), folder);
         }
 
         [Test]

@@ -15,7 +15,7 @@ namespace AmberScreen.Settings
         [Header("Startup")]
         [Tooltip("Load and apply the saved choices before the first scene loads (only when this asset is in a Resources folder).")]
         public bool applyOnStartup = true;
-        [Tooltip("File name inside Application.persistentDataPath.")]
+        [Tooltip("File name inside the data root (Library/AmberScreenSaves in the Editor, Application.persistentDataPath in builds).")]
         public string fileName = "settings.json";
 
         [Header("Audio mixer (optional)")]

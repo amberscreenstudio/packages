@@ -40,7 +40,7 @@ AmberScreen.Economy.Save.WalletSaveProvider.Register(wallet, "wallet");
 
 The wallet is then written and read with every `SaveStore.Save` / `SaveStore.Load` (slots, .bak, version stamp). This bridge sits in its own assembly (`AmberScreen.Economy.Save`) that only compiles when the save package is present, so Economy never requires it.
 
-**Without it:** the temporary `ISaveStateProvider` (string) and `JsonSaveBackend` in `AmberScreen.Economy.TempSave` still work as before.
+**Without it:** the temporary `ISaveStateProvider` (string) and `JsonSaveBackend` in `AmberScreen.Economy.TempSave` still work as before. In the Editor, `JsonSaveBackend` writes under `<project>/Library/AmberScreenSaves`; in builds it uses `Application.persistentDataPath`.
 
 ## What each game must supply
 

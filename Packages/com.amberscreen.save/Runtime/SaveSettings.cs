@@ -15,7 +15,7 @@ namespace AmberScreen.Save
         [Tooltip("Total slots including autosave at index 0. Valid indices are 0 .. slotCount-1.")]
         public int slotCount = 4;
 
-        [Tooltip("Subfolder under Application.persistentDataPath.")]
+        [Tooltip("Subfolder under the data root (Library/AmberScreenSaves in the Editor, Application.persistentDataPath in builds).")]
         public string folderName = "saves";
 
         public string fileExtension = ".json";

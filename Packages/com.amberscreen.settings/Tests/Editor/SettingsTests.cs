@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
@@ -31,8 +30,7 @@ namespace AmberScreen.Settings.Tests
         [SetUp]
         public void SetUp()
         {
-            m_Dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "AmberScreenSettingsTests",
-                Guid.NewGuid().ToString("N")));
+            m_Dir = DataDirectory.TestFolder("SettingsTests");
             m_Profile = ScriptableObject.CreateInstance<SettingsProfile>();
         }
 
