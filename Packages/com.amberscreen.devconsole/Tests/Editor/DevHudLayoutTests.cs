@@ -268,6 +268,32 @@ namespace AmberScreen.Dev.Tests
         }
 
         [Test]
+        public void ParityDemo_RegistersHudLine_F2ShowsAndHidesRail()
+        {
+            DevConsoleView.SetLayoutScreenOverride(1920, 1080, 160f);
+            DevConsoleParityDemo.RegisterHudLines();
+            try
+            {
+                Assert.IsTrue(DevHudRegistry.HasHudContent(), "parity demo must register a HUD line");
+                DevConsoleHost.EnsureExists();
+                DevHud.Visible = true;
+                DevConsoleHost.HudView?.Tick(1f);
+                var rail = FindNamedRect("DevHudRail");
+                Assert.IsNotNull(rail);
+                Assert.IsTrue(rail.gameObject.activeInHierarchy, "HUD rail should show with F2 on");
+
+                DevHud.Toggle(); // what F2 calls
+                DevConsoleHost.HudView?.Tick(1f);
+                Assert.IsFalse(DevHud.Visible);
+                Assert.IsFalse(rail.gameObject.activeInHierarchy, "HUD rail should hide after F2");
+            }
+            finally
+            {
+                DevConsoleParityDemo.UnregisterHudLines();
+            }
+        }
+
+        [Test]
         public void HudHidden_SectionWindowRegainsWidth()
         {
             DevConsoleView.SetLayoutScreenOverride(1920, 1080, 160f);

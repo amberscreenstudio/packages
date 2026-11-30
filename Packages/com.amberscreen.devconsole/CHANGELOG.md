@@ -2,6 +2,12 @@
 
 All notable changes to `com.amberscreen.devconsole` are documented here.
 
+## [0.5.3] - 2026-12-01
+
+### Fixed
+
+- Parity demo: all readouts (open key, sort order, console open, paused, picked colour) are Debug HUD lines in a "Demo" section again, so F2 shows and hides a real panel. The demo box keeps only the controls (pause tickbox, Change open key, Sort order 1050), with no text, and stays where it sits with the HUD on, so F2 no longer moves it. New EditMode test checks the demo's HUD lines show and hide with F2.
+
 ## [0.5.2] - 2026-12-01
 
 ### Fixed

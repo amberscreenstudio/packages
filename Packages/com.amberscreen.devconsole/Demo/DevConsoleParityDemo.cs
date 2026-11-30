@@ -14,7 +14,7 @@ namespace AmberScreen.Dev.Demo
         static readonly Key[] k_Keys = { Key.F1, Key.F3, Key.Backquote };
 
         const float k_BoxW = 380f;
-        const float k_BoxH = 280f;
+        const float k_BoxH = 110f; // controls only: tickbox + two buttons
         const float k_Gap = 12f;
 
         /// <summary>
@@ -36,7 +36,21 @@ namespace AmberScreen.Dev.Demo
             return new Rect(x, y, k_BoxW, k_BoxH);
         }
 
+        /// <summary>The demo's readouts, shown as Debug HUD lines (F2 shows and hides them).</summary>
+        public static void RegisterHudLines()
+        {
+            DevHud.SetLine("Demo", "Open key", () => DevConsole.OpenKey.ToString(), 0);
+            DevHud.SetLine("Demo", "Sort order", () => DevConsole.SortingOrder.ToString(), 1);
+            DevHud.SetLine("Demo", "Console open", () => DevConsole.IsOpen ? "yes" : "no", 2);
+            DevHud.SetLine("Demo", "Paused (opening blocked)", () => DevConsole.IsOpenBlocked ? "yes" : "no", 3);
+            DevHud.SetLine("Demo", "Picked colour",
+                () => k_Colours[Mathf.Max(0, DevConsole.GetChoice("Demo", "Colour"))], 4);
+        }
+
+        public static void UnregisterHudLines() => DevHud.ClearSection("Demo");
+
         bool m_Paused;
+        Rect m_LastHudRail; // last rect seen with the HUD on, so the box does not jump on F2
         int m_KeyIndex;
         bool m_HighSort;
         readonly StringBuilder m_Sb = new StringBuilder();
@@ -49,6 +63,8 @@ namespace AmberScreen.Dev.Demo
                 i => DevConsole.Note("Picked " + k_Colours[i]));
             DevConsole.Register("Demo", "Use picked colour", () =>
                 DevConsole.Note("Using " + k_Colours[Mathf.Max(0, DevConsole.GetChoice("Demo", "Colour"))]));
+            // Give F2 something to show/hide even when no other game HUD lines are registered.
+            RegisterHudLines();
             DevConsole.LeftReservePixels = ComputeBoxRect(DevHud.RailScreenRect, Screen.width, Screen.height).xMax;
         }
 
@@ -56,6 +72,7 @@ namespace AmberScreen.Dev.Demo
         {
             DevConsole.OpenBlocked = null;
             DevConsole.ClearSection("Demo");
+            UnregisterHudLines();
             DevConsole.LeftReservePixels = 0f;
             DevConsole.ClearOverrides();
         }
@@ -75,18 +92,16 @@ namespace AmberScreen.Dev.Demo
 
         void OnGUI()
         {
-            Rect box = ComputeBoxRect(DevHud.RailScreenRect, Screen.width, Screen.height);
+            // Always place the box where it sits with the HUD on (F2 must not move it).
+            Rect hud = DevHud.RailScreenRect;
+            if (hud.width > 1f && hud.height > 1f)
+                m_LastHudRail = hud;
+            Rect box = ComputeBoxRect(m_LastHudRail, Screen.width, Screen.height);
             // Tell the console about the box so its rail and section window stay to the right of it
             // (only re-lays out the console when the value changes).
             if (Event.current.type == EventType.Layout)
                 DevConsole.LeftReservePixels = box.xMax;
             GUILayout.BeginArea(box, GUI.skin.box);
-            GUILayout.Label("Dev Console 0.5.2 demo");
-            GUILayout.Label($"Open key: {DevConsole.OpenKey}   Sort order: {DevConsole.SortingOrder}");
-            GUILayout.Label($"Console open: {DevConsole.IsOpen}   Opening blocked: {DevConsole.IsOpenBlocked}");
-            GUILayout.Label($"Debug HUD: {(DevHud.Visible ? "ON" : "OFF")} (F2)");
-            GUILayout.Label($"Picked colour: {k_Colours[Mathf.Max(0, DevConsole.GetChoice("Demo", "Colour"))]}");
-
             bool paused = GUILayout.Toggle(m_Paused, " Pretend the game is paused (console must not open)");
             if (paused != m_Paused)
             {
