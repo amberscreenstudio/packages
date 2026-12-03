@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.Volume",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_VOLUME"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.render-pipelines.core",
+      "expression": "1.0.0",
+      "define": "AMBERSCREEN_FEEDBACK_VOLUME"
+    }
+  ],
+  "noEngineReferences": false
+}

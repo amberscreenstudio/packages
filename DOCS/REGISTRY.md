@@ -145,6 +145,14 @@ Shared packages are built only for needs no owned asset covers. A shared setting
 - **Interfaces:** `IWallet`, `Money`, earnings record types, wallet save provider
 - **Depends on:** nothing (temp save is local to the package; the save bridge switches on when `com.amberscreen.save` 0.1.0+ is installed)
 
+### com.amberscreen.feedback
+
+- **Owner:** Packages | **State:** in library, `0.1.0` untagged (built, awaiting test) | **Users:** none
+- **Includes:** `FeedbackPlayer` (`Play`, `Play(float)`, `Stop`) with a `[SerializeReference]` list of `Feedback` entries; time-scale ramp, hit-stop, camera shake, spring punch, squash and stretch, text pop, gamepad rumble, screen flash, audio one-shot; demo scene menu
+- **Stays in games:** which players exist and their tuning
+- **Interfaces:** `FeedbackPlayer`, `Feedback`, `IFeedbackClock`, `FeedbackTime`, `FeedbackAccess`
+- **Depends on:** `com.unity.ugui`. Optional, each behind its own assembly so the runtime compiles without them: Input System, `com.amberscreen.settings`, `com.amberscreen.gameshell`, `com.amberscreen.devconsole` (demo HUD), Cinemachine, PrimeTween (`com.kyrylokuzyk.primetween`), TextMesh Pro, URP/HDRP Volume
+
 ### com.amberscreen.interaction
 
 - **Owner:** Snorkel & Sail | **State:** dropped: use owned asset | **Users:** S&S, LWN, Watchmaker

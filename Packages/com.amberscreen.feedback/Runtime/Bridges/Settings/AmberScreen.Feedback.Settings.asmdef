@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.Settings",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "AmberScreen.Settings"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_SETTINGS"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.amberscreen.settings",
+      "expression": "0.2.0",
+      "define": "AMBERSCREEN_FEEDBACK_SETTINGS"
+    }
+  ],
+  "noEngineReferences": false
+}

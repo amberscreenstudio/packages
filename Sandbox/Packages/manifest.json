@@ -2,6 +2,7 @@
   "testables": [
     "com.amberscreen.devconsole",
     "com.amberscreen.economy",
+    "com.amberscreen.feedback",
     "com.amberscreen.meters",
     "com.amberscreen.modelreview",
     "com.amberscreen.navigation",
@@ -16,6 +17,7 @@
   "dependencies": {
     "com.amberscreen.devconsole": "file:../../Packages/com.amberscreen.devconsole",
     "com.amberscreen.economy": "file:../../Packages/com.amberscreen.economy",
+    "com.amberscreen.feedback": "file:../../Packages/com.amberscreen.feedback",
     "com.amberscreen.gameshell": "file:../../Packages/com.amberscreen.gameshell",
     "com.amberscreen.inspect": "file:../../Packages/com.amberscreen.inspect",
     "com.amberscreen.llmchat": "file:../../Packages/com.amberscreen.llmchat",

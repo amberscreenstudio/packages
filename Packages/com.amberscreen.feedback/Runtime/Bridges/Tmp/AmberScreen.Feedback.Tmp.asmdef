@@ -1,0 +1,30 @@
+{
+  "name": "AmberScreen.Feedback.Tmp",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_TMP"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.ugui",
+      "expression": "2.0.0",
+      "define": "AMBERSCREEN_FEEDBACK_TMP"
+    },
+    {
+      "name": "com.unity.textmeshpro",
+      "expression": "1.0.0",
+      "define": "AMBERSCREEN_FEEDBACK_TMP"
+    }
+  ],
+  "noEngineReferences": false
+}

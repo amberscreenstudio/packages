@@ -1,0 +1,22 @@
+{
+  "name": "com.amberscreen.feedback",
+  "version": "0.1.0",
+  "displayName": "Amber Screen Feedback",
+  "description": "Small game-feel player: time-scale ramps, hit-stop, shake, rumble, punch, flash and text pop. Presentation only. Optional settings, pause, PrimeTween and Cinemachine bridges compile only when those packages are installed.",
+  "unity": "6000.6",
+  "documentationUrl": "https://github.com/amberscreenstudio/packages/blob/main/Packages/com.amberscreen.feedback/README.md",
+  "changelogUrl": "https://github.com/amberscreenstudio/packages/blob/main/Packages/com.amberscreen.feedback/CHANGELOG.md",
+  "keywords": [
+    "feedback",
+    "gamefeel",
+    "shake",
+    "rumble",
+    "amberscreen"
+  ],
+  "author": {
+    "name": "Amber Screen Studio"
+  },
+  "dependencies": {
+    "com.unity.ugui": "2.0.0"
+  }
+}

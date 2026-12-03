@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.InputSystem",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_INPUTSYSTEM"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.inputsystem",
+      "expression": "1.0.0",
+      "define": "AMBERSCREEN_FEEDBACK_INPUTSYSTEM"
+    }
+  ],
+  "noEngineReferences": false
+}

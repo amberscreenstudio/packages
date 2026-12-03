@@ -1,0 +1,19 @@
+{
+  "name": "AmberScreen.Feedback.Editor",
+  "rootNamespace": "AmberScreen.Feedback.Editor",
+  "references": [
+    "AmberScreen.Feedback",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.DevConsole",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "AmberScreen.DevConsole"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_DEVCONSOLE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.amberscreen.devconsole",
+      "expression": "0.5.0",
+      "define": "AMBERSCREEN_FEEDBACK_DEVCONSOLE"
+    }
+  ],
+  "noEngineReferences": false
+}

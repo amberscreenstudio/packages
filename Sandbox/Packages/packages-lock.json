@@ -15,6 +15,14 @@
       "source": "local",
       "dependencies": {}
     },
+    "com.amberscreen.feedback": {
+      "version": "file:../../Packages/com.amberscreen.feedback",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.ugui": "2.0.0"
+      }
+    },
     "com.amberscreen.gameshell": {
       "version": "file:../../Packages/com.amberscreen.gameshell",
       "depth": 0,

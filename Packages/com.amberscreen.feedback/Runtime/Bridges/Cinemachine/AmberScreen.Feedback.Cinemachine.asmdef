@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.Cinemachine",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "Unity.Cinemachine"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_CINEMACHINE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.cinemachine",
+      "expression": "1.0.0",
+      "define": "AMBERSCREEN_FEEDBACK_CINEMACHINE"
+    }
+  ],
+  "noEngineReferences": false
+}

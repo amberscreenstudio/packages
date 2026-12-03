@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.PrimeTween",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "PrimeTween.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_PRIMETWEEN"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.kyrylokuzyk.primetween",
+      "expression": "1.0.0",
+      "define": "AMBERSCREEN_FEEDBACK_PRIMETWEEN"
+    }
+  ],
+  "noEngineReferences": false
+}

@@ -1,0 +1,25 @@
+{
+  "name": "AmberScreen.Feedback.GameShell",
+  "rootNamespace": "AmberScreen.Feedback",
+  "references": [
+    "AmberScreen.Feedback",
+    "AmberScreen.GameShell"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "AMBERSCREEN_FEEDBACK_GAMESHELL"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.amberscreen.gameshell",
+      "expression": "0.1.0",
+      "define": "AMBERSCREEN_FEEDBACK_GAMESHELL"
+    }
+  ],
+  "noEngineReferences": false
+}
