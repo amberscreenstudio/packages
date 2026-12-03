@@ -1,6 +1,6 @@
 # Shared systems registry
 
-Last updated: 2026-12-01. Kept by Packages. Every registered module is a package with exactly ONE owner (Fabio, 2026-10-19).
+Last updated: 2026-12-04. Kept by Packages. Every registered module is a package with exactly ONE owner (Fabio, 2026-10-19).
 
 
 ## Rules
@@ -147,11 +147,12 @@ Shared packages are built only for needs no owned asset covers. A shared setting
 
 ### com.amberscreen.feedback
 
-- **Owner:** Packages | **State:** in library, `0.1.1` untagged (built, awaiting test) | **Users:** none
+- **Owner:** Packages | **State:** in library, `0.1.1` tagged (`feedback/0.1.1` on 5eafd08; latest, recommended) | **Users:** none
 - **Includes:** `FeedbackPlayer` (`Play`, `Play(float)`, `Stop`) with a `[SerializeReference]` list of `Feedback` entries; time-scale ramp, hit-stop, camera shake, spring punch, squash and stretch, text pop, gamepad rumble, screen flash, audio one-shot; demo scene menu
 - **Stays in games:** which players exist and their tuning
 - **Interfaces:** `FeedbackPlayer`, `Feedback`, `IFeedbackClock`, `FeedbackTime`, `FeedbackAccess`
-- **Depends on:** `com.unity.ugui`. Optional, each behind its own assembly so the runtime compiles without them: Input System, `com.amberscreen.settings`, `com.amberscreen.gameshell`, `com.amberscreen.devconsole` (demo HUD), Cinemachine, PrimeTween (`com.kyrylokuzyk.primetween`), TextMesh Pro, URP/HDRP Volume
+- **Depends on:** `com.unity.ugui` 2.0.0. Optional, each behind its own assembly so the runtime compiles without them: Input System (rumble), `com.amberscreen.settings` 0.2.0, `com.amberscreen.gameshell` 0.1.0, `com.amberscreen.devconsole` 0.5.x (demo HUD), Cinemachine, PrimeTween (`com.kyrylokuzyk.primetween`), TextMesh Pro, URP/HDRP Volume
+- **Install:** `https://github.com/amberscreenstudio/packages.git?path=Packages/com.amberscreen.feedback#feedback/0.1.1`
 
 ### com.amberscreen.interaction
 
