@@ -42,8 +42,10 @@ Paused feedbacks do not start or advance unless Unscaled. Pause comes from `Feed
 These static hooks always exist:
 
 - `FeedbackAccess.RumbleMultiplier` (0–1, default 1)
-- `FeedbackAccess.ReduceScreenShake`
-- `FeedbackAccess.ReduceFlashes`
+- `FeedbackAccess.ReduceScreenShake` and `FeedbackAccess.ReducedShakeStrength` (0–1, default 0.25)
+- `FeedbackAccess.ReduceFlashes` and `FeedbackAccess.ReducedFlashStrength` (0–1, default 0.25)
+
+With reduce shake on, shake amplitude (the local offset and a Cinemachine impulse) is multiplied by `ReducedShakeStrength`. With reduce flashes on, the flash alpha and the volume pulse are multiplied by `ReducedFlashStrength`, and a flash shorter than 0.3 seconds is stretched to 0.3 seconds so it does not strobe. Games can change both strengths in code. The settings toggles only switch the flags.
 
 When settings is installed it also adds the slider `feedback.rumble` ("Rumble") and the toggles `feedback.reduceShake` and `feedback.reduceFlashes`.
 
@@ -52,7 +54,7 @@ When settings is installed it also adds the slider `feedback.rumble` ("Rumble") 
 The runtime compiles with none of these. A bridge assembly turns on only when the package is installed.
 
 - **PrimeTween** (`com.kyrylokuzyk.primetween`): punch uses PrimeTween. Without it, punch is a built-in damped spring.
-- **Cinemachine**: a shake with Use Impulse calls `GenerateImpulse` on a `CinemachineImpulseSource` on the target or a parent. Impulse needs an Impulse Listener. For a normal camera, shake a child rig rather than the camera controller.
+- **Cinemachine**: a shake with Use Impulse calls `GenerateImpulse` when a `CinemachineImpulseSource` is on the target or a parent, and does not also move that transform. Impulse needs an Impulse Listener. If no source is found, the transform shakes and one warning is logged for that player. For a normal camera, shake a child rig rather than the camera controller. The demo leaves Use Impulse off.
 - **Input System**: rumble uses `Gamepad.SetMotorSpeeds`. No package, or no gamepad, means the motors stay at rest.
 - **TextMesh Pro**: text pop can fade TMP as well as `UnityEngine.UI.Text`.
 - **URP / HDRP Volume**: a flash can pulse an assigned Volume weight. The default flash is a full-screen uGUI Image.
@@ -68,7 +70,7 @@ Player: intensity, initial delay, cooldown, chance, duration multiplier.
 
 Every entry: enabled, label, initial delay, duration, cooldown, chance, intensity, Unscaled.
 
-Shake: duration, amplitude, frequency, direction, curve, Use Impulse. A frequency of 0 holds the offset along the direction (useful for tests). The target falls back to `Camera.main`.
+Shake: duration, amplitude, frequency, direction, curve, Use Impulse. A frequency of 0 holds the offset along the direction (useful for tests). The target falls back to `Camera.main`. Use Impulse skips that offset when a source receives the impulse.
 
 Hit-stop: duration. The freeze is a clock factor of 0 (or a little above 0 when intensity is below 1) and it is counted in unscaled time so it can end while the game is frozen. It still will not start during pause unless Unscaled.
 
@@ -76,7 +78,7 @@ Ramp: target scale, ease in, hold, ease out, curves. Those three times are the t
 
 Flash: colour, peak alpha, duration, curve, optional Volume.
 
-Rumble: duration, low curve, high curve. Motors return to 0 on stop, disable and completion.
+Rumble: duration, low curve, high curve. Overlapping rumbles share the motors and keep the louder low and high values. The motors return to 0 when the last rumble stops.
 
 Punch: target, position and/or scale, strength, frequency, damping, axes. It settles back and restores the start pose on stop. RectTransforms punch `anchoredPosition`.
 
@@ -112,7 +114,7 @@ Close Unity if the Sandbox is open. Open `E:\Unity Projects\Packages\Sandbox` in
 5. Click **Hit-stop**. The cube freezes briefly, then continues. The HUD clock factor drops and returns.
 6. Click **Slow motion**. The cube eases into and out of slow motion. Click **Hit-stop** during it: it freezes, then continues in slow motion (not full speed) until the ramp ends.
 7. Click **Punch** and **Squash**. The cube overshoots and settles back. Click **Text pop**. The label punches and fades.
-8. Click **Flash**. A colour overlay flashes and clears. Turn on **Reduce flashes** and Flash becomes very weak or nothing; **Reduce shake** does the same for Impact.
+8. Click **Flash**. A colour overlay flashes and clears. Turn on **Reduce flashes** and the flash stays visible, dimmer, and at least 0.3 seconds. **Reduce shake** makes Impact smaller and still visible.
 9. Click **Half impact**. Shake and rumble are clearly weaker than step 4.
 10. Press **Play** to stop. The Console still has no red errors.
 

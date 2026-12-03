@@ -12,8 +12,15 @@ namespace AmberScreen.Feedback.Editor
         [MenuItem("Tools/AmberScreen/Feedback/Create Feedback Demo Scene")]
         public static void CreateDemoScene()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                return;
+            int sceneCount = EditorSceneManager.sceneCount;
+            for (int i = 0; i < sceneCount; i++)
+            {
+                if (EditorSceneManager.GetSceneAt(i).isDirty)
+                {
+                    Debug.LogWarning("Save or discard your scene changes first, then run Create Feedback Demo Scene again.");
+                    return;
+                }
+            }
 
             EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
@@ -197,7 +204,7 @@ namespace AmberScreen.Feedback.Editor
                 frequency = 16f,
                 direction = new Vector3(1f, 0.35f, 0f),
                 amplitudeCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.65f, 1f), new Keyframe(1f, 0f)),
-                useImpulse = true
+                useImpulse = false
             };
         }
 

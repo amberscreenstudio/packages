@@ -12,15 +12,21 @@ namespace AmberScreen.Feedback
         public AnimationCurve alphaCurve;
         public Object volume;
 
+        const float ReducedMinimum = 0.3f;
+
         Color m_BaseColour;
         float m_BaseWeight = 1f;
         bool m_HasImage;
         bool m_HasWeight;
         float m_Time;
+        float m_Length;
 
         protected override void OnPlay(float scale, float effectDuration)
         {
             m_Time = 0f;
+            m_Length = effectDuration <= 0.0001f ? 0.0001f : effectDuration;
+            if (FeedbackAccess.ReduceFlashes && m_Length < ReducedMinimum)
+                m_Length = ReducedMinimum;
             m_HasImage = image != null;
             if (m_HasImage)
             {
@@ -38,7 +44,7 @@ namespace AmberScreen.Feedback
         {
             float dt = unscaled ? unscaledDt : scaledDt;
             m_Time += dt;
-            float length = Duration <= 0.0001f ? 0.0001f : Duration;
+            float length = m_Length <= 0.0001f ? 0.0001f : m_Length;
             float u = m_Time / length;
             if (u >= 1f)
             {
@@ -58,8 +64,10 @@ namespace AmberScreen.Feedback
                 ? alphaCurve.Evaluate(u)
                 : (u < 0.2f ? u / 0.2f : (1f - u) / 0.8f);
             float alpha = peakAlpha * scale * curve;
-            if (FeedbackAccess.ReduceFlashes || alpha < 0f)
+            if (alpha < 0f)
                 alpha = 0f;
+            if (FeedbackAccess.ReduceFlashes)
+                alpha *= FeedbackAccess.Clamp01(FeedbackAccess.ReducedFlashStrength);
             if (alpha > 1f)
                 alpha = 1f;
 
@@ -72,7 +80,7 @@ namespace AmberScreen.Feedback
 
             if (volume != null && FeedbackHooks.SetVolumeWeight != null)
             {
-                float weight = m_HasWeight ? Mathf.Lerp(m_BaseWeight, Mathf.Max(m_BaseWeight, alpha), alpha) : alpha;
+                float weight = m_HasWeight ? Mathf.Lerp(m_BaseWeight, 1f, alpha) : alpha;
                 FeedbackHooks.SetVolumeWeight(volume, weight);
             }
         }

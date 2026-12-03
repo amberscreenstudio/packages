@@ -11,7 +11,8 @@ namespace AmberScreen.Feedback
     {
         public static Action<float, float> SetMotors;
         public static Func<bool> IsShellPaused;
-        public static Action<Component, Vector3> Impulse;
+        /// <summary>Returns true when an Impulse Source received the velocity.</summary>
+        public static Func<Component, Vector3, bool> Impulse;
         public static Action<UnityEngine.Object, float> SetVolumeWeight;
         public static Func<UnityEngine.Object, float> GetVolumeWeight;
         public static Action<Component, float> SetTextAlpha;

@@ -147,7 +147,7 @@ Shared packages are built only for needs no owned asset covers. A shared setting
 
 ### com.amberscreen.feedback
 
-- **Owner:** Packages | **State:** in library, `0.1.0` untagged (built, awaiting test) | **Users:** none
+- **Owner:** Packages | **State:** in library, `0.1.1` untagged (built, awaiting test) | **Users:** none
 - **Includes:** `FeedbackPlayer` (`Play`, `Play(float)`, `Stop`) with a `[SerializeReference]` list of `Feedback` entries; time-scale ramp, hit-stop, camera shake, spring punch, squash and stretch, text pop, gamepad rumble, screen flash, audio one-shot; demo scene menu
 - **Stays in games:** which players exist and their tuning
 - **Interfaces:** `FeedbackPlayer`, `Feedback`, `IFeedbackClock`, `FeedbackTime`, `FeedbackAccess`

@@ -1,6 +1,6 @@
 {
   "name": "com.amberscreen.feedback",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "Amber Screen Feedback",
   "description": "Small game-feel player: time-scale ramps, hit-stop, shake, rumble, punch, flash and text pop. Presentation only. Optional settings, pause, PrimeTween and Cinemachine bridges compile only when those packages are installed.",
   "unity": "6000.6",

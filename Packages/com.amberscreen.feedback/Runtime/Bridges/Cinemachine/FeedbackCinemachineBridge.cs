@@ -11,12 +11,14 @@ namespace AmberScreen.Feedback
             FeedbackHooks.Impulse = (component, velocity) =>
             {
                 if (component == null)
-                    return;
+                    return false;
                 var source = component.GetComponent<CinemachineImpulseSource>();
                 if (source == null)
                     source = component.GetComponentInParent<CinemachineImpulseSource>();
-                if (source != null)
-                    source.GenerateImpulse(velocity);
+                if (source == null)
+                    return false;
+                source.GenerateImpulse(velocity);
+                return true;
             };
         }
     }

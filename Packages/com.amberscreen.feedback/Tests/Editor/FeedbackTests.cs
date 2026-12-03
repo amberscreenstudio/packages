@@ -265,7 +265,7 @@ namespace AmberScreen.Feedback.Tests
         }
 
         [Test]
-        public void ReduceToggles_ZeroShakeAndFlash()
+        public void ReduceStrength_ScalesShakeAndFlash()
         {
             var target = New("ReduceShake").transform;
             var shake = Player("ReduceShakePlayer");
@@ -273,30 +273,131 @@ namespace AmberScreen.Feedback.Tests
             FeedbackAccess.ReduceScreenShake = true;
             shake.Play(1f);
             FeedbackTicker.Tick(0.1f, 0.1f);
-            Assert.AreEqual(0f, target.localPosition.x, 0.0001f);
+            Assert.AreEqual(0.5f, target.localPosition.x, 0.001f);
+
+            shake.Stop();
+            FeedbackAccess.ReducedShakeStrength = 0.5f;
+            shake.Play(1f);
+            FeedbackTicker.Tick(0.1f, 0.1f);
+            Assert.AreEqual(1f, target.localPosition.x, 0.001f);
 
             var flashGo = New("Flash");
             var image = flashGo.AddComponent<Image>();
             image.color = new Color(1f, 1f, 1f, 0f);
+            float weight = 0f;
+            var previousGet = FeedbackHooks.GetVolumeWeight;
+            var previousSet = FeedbackHooks.SetVolumeWeight;
+            FeedbackHooks.GetVolumeWeight = _ => 0f;
+            FeedbackHooks.SetVolumeWeight = (_, value) => weight = value;
             var flash = Player("ReduceFlashPlayer");
             flash.feedbacks.Add(new ScreenFlashFeedback
             {
                 image = image,
+                volume = image,
                 duration = 1f,
                 peakAlpha = 1f,
                 colour = Color.white,
                 alphaCurve = AnimationCurve.Constant(0f, 1f, 1f)
             });
+            try
+            {
+                FeedbackAccess.ReduceFlashes = true;
+                flash.Play(1f);
+                FeedbackTicker.Tick(0.05f, 0.05f);
+                Assert.AreEqual(0.25f, image.color.a, 0.001f);
+                Assert.AreEqual(0.25f, weight, 0.001f);
+
+                flash.Stop();
+                FeedbackAccess.ReducedFlashStrength = 0.4f;
+                flash.Play(1f);
+                FeedbackTicker.Tick(0.05f, 0.05f);
+                Assert.AreEqual(0.4f, image.color.a, 0.001f);
+                Assert.AreEqual(0.4f, weight, 0.001f);
+
+                flash.Stop();
+                FeedbackAccess.ReduceFlashes = false;
+                flash.Play(1f);
+                FeedbackTicker.Tick(0.05f, 0.05f);
+                Assert.AreEqual(1f, image.color.a, 0.001f);
+            }
+            finally
+            {
+                FeedbackHooks.GetVolumeWeight = previousGet;
+                FeedbackHooks.SetVolumeWeight = previousSet;
+            }
+        }
+
+        [Test]
+        public void ReduceFlashes_StretchesShortFlashToMinimum()
+        {
+            var flashGo = New("ShortFlash");
+            var image = flashGo.AddComponent<Image>();
+            image.color = new Color(1f, 1f, 1f, 0f);
+            var flash = Player("ShortFlashPlayer");
+            flash.feedbacks.Add(new ScreenFlashFeedback
+            {
+                image = image,
+                duration = 0.1f,
+                peakAlpha = 1f,
+                colour = Color.white,
+                alphaCurve = AnimationCurve.Constant(0f, 1f, 1f)
+            });
+
             FeedbackAccess.ReduceFlashes = true;
             flash.Play(1f);
-            FeedbackTicker.Tick(0.05f, 0.05f);
-            Assert.AreEqual(0f, image.color.a, 0.0001f);
+            FeedbackTicker.Tick(0.2f, 0.2f);
+            Assert.IsTrue(flash.IsPlaying);
+            Assert.AreEqual(0.25f, image.color.a, 0.001f);
 
-            flash.Stop();
+            FeedbackTicker.Tick(0.15f, 0.15f);
+            Assert.IsFalse(flash.IsPlaying);
+            Assert.AreEqual(0f, image.color.a, 0.001f);
+
             FeedbackAccess.ReduceFlashes = false;
             flash.Play(1f);
+            FeedbackTicker.Tick(0.15f, 0.15f);
+            Assert.IsFalse(flash.IsPlaying);
+        }
+
+        [Test]
+        public void OverlappingRumbles_KeepTheLouderMotor()
+        {
+            float low = -1f;
+            float high = -1f;
+            FeedbackHooks.SetMotors = (l, h) =>
+            {
+                low = l;
+                high = h;
+            };
+
+            var strong = Player("RumbleStrong");
+            strong.feedbacks.Add(new RumbleFeedback
+            {
+                duration = 1f,
+                lowCurve = AnimationCurve.Constant(0f, 1f, 1f),
+                highCurve = AnimationCurve.Constant(0f, 1f, 0.2f)
+            });
+            var other = Player("RumbleOther");
+            other.feedbacks.Add(new RumbleFeedback
+            {
+                duration = 1f,
+                lowCurve = AnimationCurve.Constant(0f, 1f, 0.4f),
+                highCurve = AnimationCurve.Constant(0f, 1f, 0.8f)
+            });
+
+            strong.Play(1f);
+            other.Play(1f);
             FeedbackTicker.Tick(0.05f, 0.05f);
-            Assert.AreEqual(1f, image.color.a, 0.001f);
+            Assert.AreEqual(1f, low, 0.001f);
+            Assert.AreEqual(0.8f, high, 0.001f);
+
+            strong.Stop();
+            Assert.AreEqual(0.4f, low, 0.001f);
+            Assert.AreEqual(0.8f, high, 0.001f);
+
+            other.Stop();
+            Assert.AreEqual(0f, low, 0.0001f);
+            Assert.AreEqual(0f, high, 0.0001f);
         }
 
         [Test]
