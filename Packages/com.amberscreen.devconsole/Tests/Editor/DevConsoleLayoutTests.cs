@@ -81,6 +81,7 @@ namespace AmberScreen.Dev.Tests
 
             var panel = canvasTf.Find("Panel") as RectTransform;
             Assert.IsNotNull(panel);
+            Assert.GreaterOrEqual(panel.GetComponent<Image>().color.a, 0.99f);
             panel.gameObject.SetActive(true);
 
             var header = panel.Find("Header") as RectTransform;

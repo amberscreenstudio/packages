@@ -28,5 +28,9 @@ Short status per package. Newest notes win.
 
 ## com.amberscreen.devconsole
 
-- **0.4.2** pushed (not tagged). DevHud `AddRow(rowId)` upsert + `Clear()`; flowing buttons rebuild after layout; Sandbox scene tracked. Prior tag: `devconsole/0.4.1` → 01de3af.
+- **0.5.4** on main, untagged, awaiting Fabio's Sandbox check. Solid F2 HUD and F1 console backgrounds. Prior tag: `devconsole/0.5.3`.
 - Namespace is `AmberScreen.Dev`. Gate gameplay on `BlocksGame` / `IsPointerOverConsole`. Keep game UI inside `DevHud.GameRect` clear of both rails.
+
+## com.amberscreen.settings
+
+- **0.3.0** on main, untagged, awaiting Fabio's Sandbox check. `AddCustomButton` action row with a live value label. Prior tag: `settings/0.2.0`.

@@ -7,6 +7,7 @@ All notable changes to `com.amberscreen.devconsole` are documented here.
 ### Fixed
 
 - The F2 Debug HUD background is solid dark like the F1 console (default `hudOpacity` 0.55 -> 1). `hudOpacity` still lowers it if a see-through rail is wanted.
+- The F1 console background default is solid (alpha 0.94 -> 1), including the section window.
 
 ## [0.5.3] - 2026-12-01
 

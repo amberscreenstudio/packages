@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-13
+
+- **devconsole 0.5.4 + settings 0.3.0 (untagged): solid F2 HUD and F1 console backgrounds; settings AddCustomButton action row with live value label**
+
 ## 2026-11-01
 
 - **modelreview 0.1.7: one ModelReview_Target at a time (enforce + Sandbox Cube/Sphere/Cylinder prefabs); Play mode Next without stacking; Review Folder validate via assetGUIDs**

@@ -26,7 +26,7 @@ namespace AmberScreen.Dev
         [Header("Surfaces")]
         public DevConsoleThemeSurface panelBackground = new DevConsoleThemeSurface
         {
-            color = new Color(0.08f, 0.09f, 0.11f, 0.94f)
+            color = new Color(0.08f, 0.09f, 0.11f, 1f)
         };
 
         public DevConsoleThemeSurface railBackground = new DevConsoleThemeSurface
@@ -41,7 +41,7 @@ namespace AmberScreen.Dev
 
         public DevConsoleThemeSurface windowBackground = new DevConsoleThemeSurface
         {
-            color = new Color(0.08f, 0.09f, 0.11f, 0.94f)
+            color = new Color(0.08f, 0.09f, 0.11f, 1f)
         };
 
         public DevConsoleThemeSurface rowBackground = new DevConsoleThemeSurface
