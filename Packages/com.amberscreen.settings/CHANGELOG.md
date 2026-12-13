@@ -2,6 +2,12 @@
 
 All notable changes to `com.amberscreen.settings` are documented here.
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- `GameSettings.AddCustomButton(key, label, valueLabel, onPress, section)`: an action row. The caption is `valueLabel()` each refresh, so it can change even when nothing is saved. `onPress` runs only when the row is pressed.
+
 ## [0.2.0] - 2026-11-15
 
 ### Fixed

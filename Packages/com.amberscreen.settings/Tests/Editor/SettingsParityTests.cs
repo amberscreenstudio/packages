@@ -254,6 +254,36 @@ namespace AmberScreen.Settings.Tests
         }
 
         [Test]
+        public void CustomButton_LiveLabelUpdatesOnPressWithoutSaving()
+        {
+            InitGlobal();
+            string shown = "Low";
+            int presses = 0;
+            var option = GameSettings.AddCustomButton("demo.button", "Quality action", () => shown, () =>
+            {
+                presses++;
+                shown = "High";
+            });
+            Assert.That(option.Kind, Is.EqualTo(SettingsCustomKind.Button));
+            Assert.That(option.ValueText(0f), Is.EqualTo("Low"));
+            Assert.That(presses, Is.EqualTo(0), "adding the row does not press it");
+
+            var menu = NewMenu();
+            menu.Build();
+            menu.Open();
+            Assert.That(FindText(menu, "Quality action"), Is.Not.Null);
+            Assert.That(FindText(menu, "Low"), Is.Not.Null);
+
+            var caption = FindText(menu, "Low");
+            var button = caption.transform.parent.GetComponentInChildren<Button>();
+            Assert.That(button, Is.Not.Null);
+            button.onClick.Invoke();
+            Assert.That(presses, Is.EqualTo(1));
+            Assert.That(FindText(menu, "High"), Is.Not.Null);
+            Assert.That(GameSettings.GetCustom("demo.button"), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void CustomRowsShowUpAndTheMenuRebuildsForNewOptions()
         {
             InitGlobal();

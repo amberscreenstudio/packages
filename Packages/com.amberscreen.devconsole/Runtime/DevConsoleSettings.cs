@@ -100,7 +100,8 @@ namespace AmberScreen.Dev
         [Min(0.05f)] public float hudScreenFraction = 0.16f;
         [Min(80f)] public float hudMinWidth = 200f;
         [Min(80f)] public float hudMaxWidth = 320f;
-        [Range(0f, 1f)] public float hudOpacity = 0.55f;
+        [Tooltip("1 = solid background, like the console. Lower values make the Debug HUD see-through.")]
+        [Range(0f, 1f)] public float hudOpacity = 1f;
         [Min(10f)] public float hudFontSize = 14f;
         [Range(1f, 30f)] public float hudUpdateHz = 6f;
         [FormerlySerializedAs("hudPortraitMaxHeightFraction")]
@@ -177,7 +178,7 @@ namespace AmberScreen.Dev
             hudScreenFraction = 0.16f;
             hudMinWidth = 200f;
             hudMaxWidth = 320f;
-            hudOpacity = 0.55f;
+            hudOpacity = 1f;
             hudFontSize = 14f;
             hudUpdateHz = 6f;
             hudPortraitHeightFraction = 0.18f;

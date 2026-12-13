@@ -41,7 +41,10 @@ Add rows for your own options at boot; they appear in the built-in menu under th
 GameSettings.AddCustomToggle("game.holdToZoom", "Hold to zoom", true, on => zoomHold = on, "Accessibility");
 GameSettings.AddCustomStepper("game.colours", "Colours", new[] { "Normal", "Colour-blind" }, 0, i => palette = i, "Accessibility");
 GameSettings.AddCustomSlider("game.hud", "HUD size", 0.5f, 1.5f, 1f, v => hudScale = v, v => Mathf.RoundToInt(v * 100) + "%");
+GameSettings.AddCustomButton("game.quality", "Quality", () => currentQualityName, CycleQuality);
 ```
+
+`AddCustomButton` is an action row. Its caption is the live `valueLabel` (read again whenever the menu refreshes), and `onPress` runs only when the row is pressed. It does not store a float.
 
 Read them anywhere with `GetCustom` / `GetCustomBool` / `GetCustomInt`, change them with `SetCustom`. Keys must be unique.
 
@@ -90,7 +93,7 @@ On the first run on a Deck (no save file yet) the quality level named `steamDeck
 | `Save()`, `ResetToDefaults()`, `ResetAsFirstRun()` | Keep, undo, start over |
 | `QualityNames`, `GetResolutionOptions()`, `FrameRateOptions` | Lists for your own menu |
 | `TextScale`, `SetTextScale`, `ScaledFontSize` | Text size 75-160% |
-| `AddCustomSlider` / `AddCustomToggle` / `AddCustomStepper`, `GetCustom*`, `SetCustom` | Game-defined options |
+| `AddCustomSlider` / `AddCustomToggle` / `AddCustomStepper` / `AddCustomButton`, `GetCustom*`, `SetCustom` | Game-defined options. A button row shows a live label and does not save a value. |
 | `ImportLegacyOnce(import)` | One-time import of old values |
 | Events: `Changed(data)`, `ControlsChanged(sensitivity, invertY)`, `CustomChanged(key, value)` | React to changes |
 

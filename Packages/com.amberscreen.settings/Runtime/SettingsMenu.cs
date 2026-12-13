@@ -558,6 +558,9 @@ namespace AmberScreen.Settings
                                 () => option.ValueText(GameSettings.GetCustom(option.Key)),
                                 _ => GameSettings.SetCustom(option.Key, !GameSettings.GetCustomBool(option.Key)));
                             break;
+                        case SettingsCustomKind.Button:
+                            AddAction(panel, option.Label, option.ValueLabel, option.OnPress);
+                            break;
                         default:
                             AddStepper(panel, option.Label,
                                 () => option.ValueText(GameSettings.GetCustom(option.Key)),
@@ -681,6 +684,24 @@ namespace AmberScreen.Settings
             AddButton(row, ">", () => { step(1); Refresh(); }, 0f, 56f);
             if (m_FirstSelectable == null) m_FirstSelectable = left.gameObject;
             m_Refreshers.Add(() => value.text = read());
+        }
+
+        void AddAction(Transform parent, string label, Func<string> read, Action press)
+        {
+            var row = RowWithLabel(parent, label);
+            var value = AddLabel(row, "", k_RowSize, m_Theme.text, k_RowHeight, TextAnchor.MiddleRight);
+            value.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            var button = AddButton(row, label, () =>
+            {
+                if (press != null)
+                {
+                    try { press(); }
+                    catch (Exception e) { Debug.LogException(e); }
+                }
+                Refresh();
+            }, 0f, 160f);
+            if (m_FirstSelectable == null) m_FirstSelectable = button.gameObject;
+            m_Refreshers.Add(() => value.text = read != null ? read() ?? "" : "");
         }
 
         void AddVolume(Transform parent, string label, VolumeChannel channel) =>

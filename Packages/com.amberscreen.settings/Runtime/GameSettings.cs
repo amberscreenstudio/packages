@@ -225,6 +225,18 @@ namespace AmberScreen.Settings
                 OnChanged = onChanged != null ? v => onChanged(Mathf.RoundToInt(v)) : (Action<float>)null
             });
 
+        /// <summary>
+        /// Adds (or replaces) an action row. The caption comes from <paramref name="valueLabel"/> each time the menu refreshes.
+        /// <paramref name="onPress"/> runs only when the row is pressed, not when the option is added.
+        /// </summary>
+        public static SettingsCustomOption AddCustomButton(string key, string label, Func<string> valueLabel,
+            Action onPress, string section = "Game") =>
+            AddOption(new SettingsCustomOption
+            {
+                Key = key, Label = label, Section = section, Kind = SettingsCustomKind.Button,
+                ValueLabel = valueLabel, OnPress = onPress
+            });
+
         public static bool RemoveCustomOption(string key)
         {
             int removed = s_Options.RemoveAll(o => o.Key == key);

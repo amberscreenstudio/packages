@@ -100,6 +100,23 @@ namespace AmberScreen.Dev.Tests
         // ----- legacy API -----------------------------------------------------------------
 
         [Test]
+        public void HudRail_DefaultBackgroundIsSolid_AndOpacityStillScalesIt()
+        {
+            DevHud.SetLine("Opacity", "Line", () => "1");
+            StartHud();
+            var image = FindInclInactive("DevHudRail").GetComponent<Image>();
+            Assert.IsNotNull(image);
+            Assert.GreaterOrEqual(image.color.a, 0.9f);
+
+            UnityEngine.Object.DestroyImmediate(DevConsoleHost.Instance.gameObject);
+            m_Settings.hudOpacity = 0.55f;
+            DevConsoleHost.ReloadCachedSettings(m_Settings);
+            StartHud();
+            image = FindInclInactive("DevHudRail").GetComponent<Image>();
+            Assert.AreEqual(0.55f, image.color.a, 0.02f);
+        }
+
+        [Test]
         public void SetLine_Remove_Clear_AndReplace()
         {
             DevHud.SetLine("A", "One", () => "1");
